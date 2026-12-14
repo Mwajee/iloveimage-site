@@ -1,0 +1,460 @@
+<style>
+  .ilv-tool-page * { box-sizing: border-box; }
+  .ilv-tool-page {
+    --ink:#14161A; --ink-soft:#6B7078; --yellow:#F4C430; --indigo:#4F5DFF;
+    --paper:#FFFFFF; --cream:#FFFDF5; --mist:#FAFAFC; --line:#ECEAE2;
+    font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    color:var(--ink); background:var(--paper);
+  }
+  .ilv-tool-page .ilv-wrap { max-width:900px; margin:0 auto; padding:0 24px; }
+  .ilv-tp-head { text-align:center; padding:56px 0 36px; }
+  .ilv-tp-icon { width:74px; height:74px; border-radius:50%; background:var(--cream); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+  .ilv-tp-head h1 { font-size:clamp(28px,4vw,40px); font-weight:600; margin:0 0 14px; letter-spacing:-0.01em; }
+  .ilv-tp-head p { font-size:16px; line-height:1.6; color:var(--ink-soft); max-width:560px; margin:0 auto; }
+
+  .ilv-tp-tool { background:var(--mist); border:1px solid var(--line); border-radius:20px; padding:32px; margin-bottom:64px; }
+  .ilv-tp-drop { border:2px dashed var(--line); border-radius:16px; padding:36px 20px; text-align:center; cursor:pointer; background:var(--paper); transition:border-color .15s ease, background .15s ease; }
+  .ilv-tp-drop:hover, .ilv-tp-drop.is-drag { border-color:var(--yellow); background:var(--cream); }
+  .ilv-tp-drop strong { display:block; font-size:15px; margin-bottom:6px; }
+  .ilv-tp-drop span { font-size:13px; color:var(--ink-soft); }
+
+  .ilv-crop-stage { display:none; position:relative; margin:20px auto; max-width:100%; user-select:none; -webkit-user-select:none; }
+  .ilv-crop-stage img { display:block; width:100%; height:auto; border-radius:10px; pointer-events:none; }
+  .ilv-crop-box { position:absolute; border:2px solid #FFFFFF; box-shadow:0 0 0 2000px rgba(20,22,26,0.55); cursor:move; touch-action:none; }
+  .ilv-crop-handle { position:absolute; width:20px; height:20px; background:var(--yellow); border:2px solid var(--ink); border-radius:5px; }
+  .ilv-crop-handle.tl { top:-11px; left:-11px; cursor:nwse-resize; }
+  .ilv-crop-handle.tr { top:-11px; right:-11px; cursor:nesw-resize; }
+  .ilv-crop-handle.bl { bottom:-11px; left:-11px; cursor:nesw-resize; }
+  .ilv-crop-handle.br { bottom:-11px; right:-11px; cursor:nwse-resize; }
+
+  .ilv-tp-controls { display:none; margin-top:22px; }
+  .ilv-ratio-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .ilv-ratio-btn { -webkit-appearance:none; appearance:none; border:1px solid var(--line); background:var(--paper); color:var(--ink); font-family:inherit; font-weight:600; font-size:13px; padding:9px 16px; border-radius:999px; cursor:pointer; }
+  .ilv-ratio-btn.is-active { background:var(--yellow); border-color:var(--yellow); }
+  .ilv-tp-btn { -webkit-appearance:none; appearance:none; border:none; background:var(--ink); color:var(--yellow); font-family:inherit; font-weight:600; font-size:15px; padding:14px 28px; border-radius:999px; cursor:pointer; margin-top:8px; margin-right:10px; text-decoration:none; transition:transform .15s ease; }
+  .ilv-tp-btn:hover { transform:translateY(-2px); }
+  .ilv-tp-btn-dl { background:var(--yellow); color:var(--ink); display:none; }
+  .ilv-tp-note { font-size:13px; color:var(--ink-soft); line-height:1.6; margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+
+  .ilv-tp-how { padding:0 0 64px; }
+  .ilv-tp-how h2, .ilv-tp-faq h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 40px; }
+  .ilv-tp-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+  .ilv-tp-step { position:relative; padding:0 20px; }
+  .ilv-tp-num { width:42px; height:42px; border-radius:50%; background:var(--paper); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:16px; position:relative; z-index:2; }
+  .ilv-tp-step:not(:last-child)::after { content:""; position:absolute; top:21px; left:calc(50% + 21px + 20px); width:calc(100% - 42px - 40px); border-top:2px dashed var(--line); }
+  .ilv-tp-step h3 { font-size:16px; margin:0 0 6px; font-weight:600; }
+  .ilv-tp-step p { font-size:14px; color:var(--ink-soft); line-height:1.6; margin:0; }
+
+  .ilv-tp-faq { padding:0 0 72px; }
+
+  .ilv-related { padding:0 0 56px; }
+  .ilv-related h2 { font-size:20px; font-weight:600; text-align:center; margin:0 0 24px; }
+  .ilv-related-links { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .ilv-related-links a { display:block; background:var(--mist); border:1px solid var(--line); border-radius:14px; padding:16px 20px; text-decoration:none; color:var(--ink); max-width:260px; transition:border-color .15s ease, background .15s ease; }
+  .ilv-related-links a:hover { border-color:var(--ink); background:var(--cream); }
+  .ilv-related-links strong { display:block; font-size:14px; margin-bottom:4px; }
+  .ilv-related-links span { font-size:13px; color:var(--ink-soft); }
+  .ilv-tp-faq details { background:var(--mist); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; padding:4px 20px; }
+  .ilv-tp-faq summary { list-style:none; cursor:pointer; padding:16px 0; font-weight:600; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+  .ilv-tp-faq summary::-webkit-details-marker { display:none; }
+  .ilv-tp-faq summary::after { content:"+"; font-size:20px; color:var(--yellow); font-weight:400; }
+  .ilv-tp-faq details[open] summary::after { content:"-"; }
+  .ilv-tp-faq p { font-size:14px; color:var(--ink-soft); line-height:1.65; margin:0 0 18px; }
+
+  @media (max-width:700px) {
+    .ilv-tp-steps { grid-template-columns:1fr; gap:28px; }
+    .ilv-tp-step:not(:last-child)::after { display:none; }
+  }
+
+  .ilv-tp-info { padding:0 0 56px; }
+  .ilv-tp-info h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 28px; }
+  .ilv-tp-info p { font-size:15px; line-height:1.75; color:var(--ink-soft); margin:0 0 18px; }
+  .ilv-tp-info a { color:var(--ink); font-weight:600; text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:2px; text-underline-offset:3px; }
+  .ilv-tp-info a:hover { background:var(--cream); }
+  .ilv-tp-tablewrap { overflow-x:auto; margin:6px 0 22px; border:1px solid var(--line); border-radius:14px; background:var(--paper); }
+  .ilv-tp-table { width:100%; border-collapse:collapse; font-size:14px; line-height:1.5; }
+  .ilv-tp-table th { text-align:left; background:var(--mist); font-weight:600; padding:12px 16px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .ilv-tp-table td { padding:12px 16px; border-bottom:1px solid var(--line); color:var(--ink-soft); vertical-align:top; }
+  .ilv-tp-table td:first-child { color:var(--ink); font-weight:600; }
+  .ilv-tp-table tr:last-child td { border-bottom:none; }
+</style>
+
+<div class="ilv-tool-page" id="ilv-crop">
+
+  <section class="ilv-tp-head">
+    <div class="ilv-wrap">
+      <div class="ilv-tp-icon">
+        <svg width="34" height="34" viewBox="0 0 30 30" fill="none"><path d="M9 5v16a2 2 0 0 0 2 2h14" stroke="#14161A" stroke-width="2.2" stroke-linecap="round"></path><path d="M25 21H9a2 2 0 0 1-2-2V3" stroke="#14161A" stroke-width="2.2" stroke-linecap="round"></path><rect x="17" y="9" width="4" height="4" fill="#F4C430"></rect></svg>
+      </div>
+      <h1>Crop Image</h1>
+      <p>Select exactly the part of your image you want to keep, then download the cropped result. Everything happens right here in your browser.</p>
+    </div>
+  </section>
+
+  <div class="ilv-wrap">
+    <div class="ilv-tp-tool">
+      <div class="ilv-tp-drop" id="ilvxDrop">
+        <strong>Click to upload or drag an image here</strong>
+        <span>JPG, PNG or WebP, cropped entirely in your browser, nothing is uploaded</span>
+        <input type="file" id="ilvxFile" accept="image/jpeg,image/png,image/webp" style="display:none;">
+      </div>
+
+      <div class="ilv-crop-stage" id="ilvxStage">
+        <img id="ilvxImg" alt="Upload preview">
+        <div class="ilv-crop-box" id="ilvxBox">
+          <div class="ilv-crop-handle tl" data-handle="tl"></div>
+          <div class="ilv-crop-handle tr" data-handle="tr"></div>
+          <div class="ilv-crop-handle bl" data-handle="bl"></div>
+          <div class="ilv-crop-handle br" data-handle="br"></div>
+        </div>
+      </div>
+
+      <div class="ilv-tp-controls" id="ilvxControls">
+        <div class="ilv-ratio-row" id="ilvxRatios">
+          <button type="button" class="ilv-ratio-btn is-active" data-ratio="free">Free</button>
+          <button type="button" class="ilv-ratio-btn" data-ratio="1">1:1</button>
+          <button type="button" class="ilv-ratio-btn" data-ratio="1.3333">4:3</button>
+          <button type="button" class="ilv-ratio-btn" data-ratio="1.7778">16:9</button>
+        </div>
+        <button type="button" class="ilv-tp-btn" id="ilvxRun">Crop Image</button>
+        <a class="ilv-tp-btn ilv-tp-btn-dl" id="ilvxDownload">Download Cropped Image</a>
+      </div>
+
+      <p class="ilv-tp-note">Drag the corner handles to resize the crop area, or drag the middle of the box to move it. Pick a ratio preset for a locked shape, or use Free to crop any size.</p>
+    </div>
+  </div>
+
+  <section class="ilv-tp-how">
+    <div class="ilv-wrap">
+      <h2>How to Crop Image</h2>
+      <div class="ilv-tp-steps">
+        <div class="ilv-tp-step"><div class="ilv-tp-num">1</div><h3>Upload your image</h3><p>Drag and drop your JPG, PNG, or WebP file, or click to browse your device.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">2</div><h3>Adjust the selection</h3><p>Drag the corner handles to resize, or drag the middle of the box to move it. Use a ratio preset if you need a specific shape.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">3</div><h3>Download your file</h3><p>Click Crop, then download your image. Everything happens in your browser, so nothing is ever uploaded anywhere.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-info">
+    <div class="ilv-wrap">
+      <h2>Which crop option to pick</h2>
+      <p>There are four options: Free, 1:1, 4:3 and 16:9. Here is when each one is the right choice.</p>
+      <div class="ilv-tp-tablewrap"><table class="ilv-tp-table">
+        <thead><tr><th>Option</th><th>Shape</th><th>Good for</th></tr></thead>
+        <tbody>
+          <tr><td>Free</td><td>Any shape you drag out</td><td>Cutting out one part of a photo, or trimming the edges</td></tr>
+          <tr><td>1:1</td><td>Square</td><td>Profile pictures, square social posts, product thumbnails</td></tr>
+          <tr><td>4:3</td><td>A little wider than tall</td><td>Classic photo shape, slides, many tablets</td></tr>
+          <tr><td>16:9</td><td>Wide</td><td>YouTube thumbnails, video covers, widescreen slides</td></tr>
+        </tbody>
+      </table></div>
+      <p>Those four are all we offer for now. If you need something else, like 4:5 for an Instagram portrait post, pick Free and crop by eye, then check the result with the <a href="/tools/aspect-ratio-finder/">aspect ratio finder</a>. Once the shape is right, the <a href="/tools/resize-image/">resize tool</a> can set the exact pixel size.</p>
+    </div>
+  </section>
+  <section class="ilv-related">
+    <div class="ilv-wrap">
+      <h2>Related Tools</h2>
+      <div class="ilv-related-links">
+        <a href="/tools/resize-image/"><strong>Resize Image</strong><span>Got the crop you want but need exact dimensions? Resize it.</span></a>
+        <a href="/tools/aspect-ratio-finder/"><strong>Aspect Ratio Finder</strong><span>Check the ratio of your cropped image or work out the size you need.</span></a>
+        <a href="/tools/split-image/"><strong>Split Image</strong><span>Need several pieces rather than one? Cut the image into a grid.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-faq">
+    <div class="ilv-wrap">
+      <h2>Frequently Asked Questions</h2>
+
+      <details><summary>What is the Crop Image Tool?</summary><p>The Crop Image Tool lets you crop an image by selecting the exact area you want to keep and then download the cropped result.</p></details>
+      <details><summary>Which image formats are supported?</summary><p>You can upload JPG, PNG, or WebP files, and the cropped result downloads in the same format as your original.</p></details>
+      <details><summary>How do I upload an image?</summary><p>Drag and drop your file onto the upload box, or click it to browse your device.</p></details>
+      <details><summary>Can I crop an image freely?</summary><p>Yes. Select the Free option to resize the crop area without locking it to a specific aspect ratio.</p></details>
+      <details><summary>Which aspect ratios are available?</summary><p>The tool provides four cropping options: Free, 1:1 for a square, 4:3, and 16:9.</p></details>
+      <details><summary>Can I move the crop area?</summary><p>Yes. Click or drag the selected crop area to position it over the part of the image you want to keep.</p></details>
+      <details><summary>Can I resize the crop area?</summary><p>Yes. The crop selection has four corner handles that you can drag to increase or decrease the cropping area.</p></details>
+      <details><summary>Does the tool upload my images to a server?</summary><p>No. Everything happens directly in your browser. Your image never leaves your device.</p></details>
+      <details><summary>Can I download the cropped image?</summary><p>Yes. Once you are happy with your selection, click Crop Image, then click the download button that appears.</p></details>
+      <details><summary>Will the cropped image keep its original format?</summary><p>Yes. The cropped result downloads in the same format as the image you uploaded.</p></details>
+      <details><summary>How do I crop a photo into a square?</summary><p>Upload the photo, choose the 1:1 option, drag the box over the part you want to keep and click Crop Image. Use the corner handles to make the square bigger or smaller.</p></details>
+      <details><summary>How do I crop an image for a profile picture?</summary><p>Use 1:1. Most sites show profile photos as a circle or a rounded square, so keep the face near the middle of the box with a little space around it.</p></details>
+      <details><summary>Does cropping lower the quality of my picture?</summary><p>No. The tool keeps the original pixels inside the box you selected. JPEG and WebP files are saved again at high quality, which most people cannot tell apart from the original. The cropped file is also smaller in dimensions, so it is usually a smaller file too.</p></details>
+      <details><summary>What is the difference between cropping and resizing?</summary><p>Cropping removes part of the picture. Resizing keeps the whole picture and changes its pixel size. To get a specific size from a photo with a different shape, crop first and resize second.</p></details>
+
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var fileInput = document.getElementById("ilvxFile");
+  var drop = document.getElementById("ilvxDrop");
+  var stage = document.getElementById("ilvxStage");
+  var imgEl = document.getElementById("ilvxImg");
+  var box = document.getElementById("ilvxBox");
+  var controls = document.getElementById("ilvxControls");
+  var ratiosWrap = document.getElementById("ilvxRatios");
+  var runBtn = document.getElementById("ilvxRun");
+  var dlBtn = document.getElementById("ilvxDownload");
+
+  var naturalImg = new Image();
+  var currentFile = null;
+  var currentRatio = null;
+  var boxRect = { left: 0, top: 0, width: 0, height: 0 };
+  var dragState = null;
+
+  function clamp(value, min, max){
+    return Math.min(Math.max(value, min), max);
+  }
+
+  function renderBox(){
+    box.style.left = boxRect.left + "px";
+    box.style.top = boxRect.top + "px";
+    box.style.width = boxRect.width + "px";
+    box.style.height = boxRect.height + "px";
+  }
+
+  function initBox(){
+    var stageW = stage.clientWidth;
+    var stageH = stage.clientHeight;
+    var w = stageW * 0.6;
+    var h = stageH * 0.6;
+    if (currentRatio) {
+      h = w / currentRatio;
+      if (Math.min(h, stageH) === stageH) {
+        h = stageH * 0.9;
+        w = h * currentRatio;
+      }
+    }
+    boxRect.left = (stageW - w) / 2;
+    boxRect.top = (stageH - h) / 2;
+    boxRect.width = w;
+    boxRect.height = h;
+    renderBox();
+  }
+
+  function loadFile(file){
+    if (!file) { return; }
+    var isImage = file.type.match(/image\/(jpeg|png|webp)/);
+    if (!isImage) { return; }
+    currentFile = file;
+    var url = URL.createObjectURL(file);
+    naturalImg.onload = function(){
+      stage.style.display = "block";
+      controls.style.display = "block";
+      dlBtn.style.display = "none";
+      imgEl.onload = function(){ initBox(); };
+      imgEl.src = url;
+    };
+    naturalImg.src = url;
+  }
+
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(e){
+    if (e.target.files) {
+      if (e.target.files[0]) {
+        loadFile(e.target.files[0]);
+      }
+    }
+    fileInput.value = "";
+  });
+  ["dragover","dragenter"].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.add("is-drag"); });
+  });
+  ["dragleave","drop"].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.remove("is-drag"); });
+  });
+  drop.addEventListener("drop", function(e){
+    if (e.dataTransfer.files) {
+      if (e.dataTransfer.files[0]) {
+        loadFile(e.dataTransfer.files[0]);
+      }
+    }
+  });
+
+  ratiosWrap.addEventListener("click", function(e){
+    var btn = e.target.closest(".ilv-ratio-btn");
+    if (!btn) { return; }
+    var buttons = ratiosWrap.querySelectorAll(".ilv-ratio-btn");
+    Array.prototype.forEach.call(buttons, function(b){
+      b.classList.remove("is-active");
+    });
+    btn.classList.add("is-active");
+    var val = btn.getAttribute("data-ratio");
+    if (val === "free") {
+      currentRatio = null;
+      return;
+    }
+    currentRatio = Number(val);
+    var stageW = stage.clientWidth;
+    var stageH = stage.clientHeight;
+    var centerY = boxRect.top + boxRect.height / 2;
+    var newHeight = boxRect.width / currentRatio;
+    if (Math.min(newHeight, stageH) === stageH) {
+      newHeight = stageH * 0.9;
+      boxRect.width = newHeight * currentRatio;
+    }
+    boxRect.height = newHeight;
+    boxRect.top = clamp(centerY - newHeight / 2, 0, stageH - newHeight);
+    boxRect.left = clamp(boxRect.left, 0, stageW - boxRect.width);
+    renderBox();
+  });
+
+  box.addEventListener("pointerdown", function(e){
+    var handleEl = e.target.closest(".ilv-crop-handle");
+    var handleType = "move";
+    if (handleEl) { handleType = handleEl.getAttribute("data-handle"); }
+    dragState = {
+      type: handleType,
+      startX: e.clientX,
+      startY: e.clientY,
+      startRect: { left: boxRect.left, top: boxRect.top, width: boxRect.width, height: boxRect.height }
+    };
+    box.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    e.stopPropagation();
+  });
+
+  box.addEventListener("pointermove", function(e){
+    if (!dragState) { return; }
+    var dx = e.clientX - dragState.startX;
+    var dy = e.clientY - dragState.startY;
+    var stageW = stage.clientWidth;
+    var stageH = stage.clientHeight;
+    var sr = dragState.startRect;
+    var minSize = 30;
+
+    if (dragState.type === "move") {
+      boxRect.left = clamp(sr.left + dx, 0, stageW - sr.width);
+      boxRect.top = clamp(sr.top + dy, 0, stageH - sr.height);
+      renderBox();
+      return;
+    }
+
+    if (dragState.type === "br") {
+      var newW = clamp(sr.width + dx, minSize, stageW - sr.left);
+      var newH = currentRatio ? newW / currentRatio : clamp(sr.height + dy, minSize, stageH - sr.top);
+      if (currentRatio) { newH = clamp(newH, minSize, stageH - sr.top); newW = newH * currentRatio; }
+      boxRect.width = newW;
+      boxRect.height = newH;
+    }
+
+    if (dragState.type === "tl") {
+      var fixedRight = sr.left + sr.width;
+      var fixedBottom = sr.top + sr.height;
+      var newW2 = clamp(sr.width - dx, minSize, fixedRight);
+      var newH2 = currentRatio ? newW2 / currentRatio : clamp(sr.height - dy, minSize, fixedBottom);
+      if (currentRatio) { newH2 = clamp(newH2, minSize, fixedBottom); newW2 = newH2 * currentRatio; }
+      boxRect.width = newW2;
+      boxRect.height = newH2;
+      boxRect.left = fixedRight - newW2;
+      boxRect.top = fixedBottom - newH2;
+    }
+
+    if (dragState.type === "tr") {
+      var fixedLeft = sr.left;
+      var fixedBottom2 = sr.top + sr.height;
+      var newW3 = clamp(sr.width + dx, minSize, stageW - fixedLeft);
+      var newH3 = currentRatio ? newW3 / currentRatio : clamp(sr.height - dy, minSize, fixedBottom2);
+      if (currentRatio) { newH3 = clamp(newH3, minSize, fixedBottom2); newW3 = newH3 * currentRatio; }
+      boxRect.width = newW3;
+      boxRect.height = newH3;
+      boxRect.top = fixedBottom2 - newH3;
+    }
+
+    if (dragState.type === "bl") {
+      var fixedRight2 = sr.left + sr.width;
+      var fixedTop = sr.top;
+      var newW4 = clamp(sr.width - dx, minSize, fixedRight2);
+      var newH4 = currentRatio ? newW4 / currentRatio : clamp(sr.height + dy, minSize, stageH - fixedTop);
+      if (currentRatio) { newH4 = clamp(newH4, minSize, stageH - fixedTop); newW4 = newH4 * currentRatio; }
+      boxRect.width = newW4;
+      boxRect.height = newH4;
+      boxRect.left = fixedRight2 - newW4;
+    }
+
+    renderBox();
+  });
+
+  function endDrag(e){
+    dragState = null;
+    try { box.releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+  box.addEventListener("pointerup", endDrag);
+  box.addEventListener("pointercancel", endDrag);
+
+  runBtn.addEventListener("click", function(){
+    if (!currentFile) { return; }
+    var stageW = stage.clientWidth;
+    var stageH = stage.clientHeight;
+    var scaleX = naturalImg.naturalWidth / stageW;
+    var scaleY = naturalImg.naturalHeight / stageH;
+
+    var sx = Math.round(boxRect.left * scaleX);
+    var sy = Math.round(boxRect.top * scaleY);
+    var sw = Math.max(1, Math.round(boxRect.width * scaleX));
+    var sh = Math.max(1, Math.round(boxRect.height * scaleY));
+
+    var canvas = document.createElement("canvas");
+    canvas.width = sw;
+    canvas.height = sh;
+    var ctx = canvas.getContext("2d");
+    ctx.drawImage(naturalImg, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    var outType = currentFile.type;
+    var validType = outType.match(/image\/(jpeg|png|webp)/);
+    if (!validType) { outType = "image/png"; }
+
+    canvas.toBlob(function(blob){
+      if (!blob) { return; }
+      var url = URL.createObjectURL(blob);
+      var ext = "png";
+      if (outType === "image/jpeg") { ext = "jpg"; }
+      if (outType === "image/webp") { ext = "webp"; }
+      dlBtn.href = url;
+      dlBtn.download = "cropped." + ext;
+      dlBtn.style.display = "inline-flex";
+    }, outType, 0.92);
+  });
+
+  window.addEventListener("resize", function(){
+    if (currentFile) { initBox(); }
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "What is the Crop Image Tool?", "acceptedAnswer": {"@type": "Answer", "text": "The Crop Image Tool lets you crop an image by selecting the exact area you want to keep and then download the cropped result."}},
+    {"@type": "Question", "name": "Which image formats are supported?", "acceptedAnswer": {"@type": "Answer", "text": "You can upload JPG, PNG, or WebP files, and the cropped result downloads in the same format as your original."}},
+    {"@type": "Question", "name": "How do I upload an image?", "acceptedAnswer": {"@type": "Answer", "text": "Drag and drop your file onto the upload box, or click it to browse your device."}},
+    {"@type": "Question", "name": "Can I crop an image freely?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Select the Free option to resize the crop area without locking it to a specific aspect ratio."}},
+    {"@type": "Question", "name": "Which aspect ratios are available?", "acceptedAnswer": {"@type": "Answer", "text": "The tool provides four cropping options: Free, 1:1 for a square, 4:3, and 16:9."}},
+    {"@type": "Question", "name": "Can I move the crop area?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Click or drag the selected crop area to position it over the part of the image you want to keep."}},
+    {"@type": "Question", "name": "Can I resize the crop area?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The crop selection has four corner handles that you can drag to increase or decrease the cropping area."}},
+    {"@type": "Question", "name": "Does the tool upload my images to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything happens directly in your browser. Your image never leaves your device."}},
+    {"@type": "Question", "name": "Can I download the cropped image?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Once you are happy with your selection, click Crop Image, then click the download button that appears."}},
+    {"@type": "Question", "name": "Will the cropped image keep its original format?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The cropped result downloads in the same format as the image you uploaded."}},
+    {"@type": "Question", "name": "How do I crop a photo into a square?", "acceptedAnswer": {"@type": "Answer", "text": "Upload the photo, choose the 1:1 option, drag the box over the part you want to keep and click Crop Image. Use the corner handles to make the square bigger or smaller."}},
+    {"@type": "Question", "name": "How do I crop an image for a profile picture?", "acceptedAnswer": {"@type": "Answer", "text": "Use 1:1. Most sites show profile photos as a circle or a rounded square, so keep the face near the middle of the box with a little space around it."}},
+    {"@type": "Question", "name": "Does cropping lower the quality of my picture?", "acceptedAnswer": {"@type": "Answer", "text": "No. The tool keeps the original pixels inside the box you selected. JPEG and WebP files are saved again at high quality, which most people cannot tell apart from the original. The cropped file is also smaller in dimensions, so it is usually a smaller file too."}},
+    {"@type": "Question", "name": "What is the difference between cropping and resizing?", "acceptedAnswer": {"@type": "Answer", "text": "Cropping removes part of the picture. Resizing keeps the whole picture and changes its pixel size. To get a specific size from a photo with a different shape, crop first and resize second."}}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Crop Image - iloveimage",
+  "url": "https://iloveimage.app/tools/crop-image/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Crop images with drag-to-resize handles and ratio presets, directly in your browser. Free, no upload, no account required.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>

@@ -1,0 +1,611 @@
+<style>
+  .ilv-tool-page * { box-sizing: border-box; }
+  .ilv-tool-page {
+    --ink:#14161A; --ink-soft:#6B7078; --yellow:#F4C430; --indigo:#4F5DFF;
+    --paper:#FFFFFF; --cream:#FFFDF5; --mist:#FAFAFC; --line:#ECEAE2;
+    font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    color:var(--ink); background:var(--paper);
+  }
+  .ilv-tool-page .ilv-wrap { max-width:900px; margin:0 auto; padding:0 24px; }
+  .ilv-tp-head { text-align:center; padding:56px 0 36px; }
+  .ilv-tp-icon { width:74px; height:74px; border-radius:50%; background:var(--cream); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+  .ilv-tp-head h1 { font-size:clamp(28px,4vw,40px); font-weight:600; margin:0 0 14px; letter-spacing:-0.01em; }
+  .ilv-tp-head p { font-size:16px; line-height:1.6; color:var(--ink-soft); max-width:560px; margin:0 auto; }
+
+  .ilv-tp-tool { background:var(--mist); border:1px solid var(--line); border-radius:20px; padding:32px; margin-bottom:64px; }
+  .ilv-tp-drop { border:2px dashed var(--line); border-radius:16px; padding:36px 20px; text-align:center; cursor:pointer; background:var(--paper); transition:border-color .15s ease, background .15s ease; }
+  .ilv-tp-drop:hover, .ilv-tp-drop.is-drag { border-color:var(--yellow); background:var(--cream); }
+  .ilv-tp-drop strong { display:block; font-size:15px; margin-bottom:6px; }
+  .ilv-tp-drop span { font-size:13px; color:var(--ink-soft); }
+  .ilv-tp-preview { max-width:100%; max-height:340px; border-radius:12px; margin:18px auto; display:none; }
+  .ilv-tp-controls { display:none; margin-top:22px; }
+  .ilv-tp-row { margin-bottom:18px; }
+  .ilv-tp-row label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; }
+  .ilv-tp-select { width:100%; padding:11px 14px; border-radius:10px; border:1px solid var(--line); background:var(--paper); font-family:inherit; font-size:14px; color:var(--ink); }
+  .ilv-tp-btn { -webkit-appearance:none; appearance:none; border:none; background:var(--ink); color:var(--yellow); font-family:inherit; font-weight:600; font-size:15px; padding:14px 28px; border-radius:999px; cursor:pointer; margin-top:8px; text-decoration:none; transition:transform .15s ease; }
+  .ilv-tp-btn:hover { transform:translateY(-2px); }
+  .ilv-tp-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .ilv-tp-btn-dl { background:var(--yellow); color:var(--ink); display:none; }
+  .ilv-tp-stats { display:none; justify-content:space-between; font-size:13px; color:var(--ink-soft); margin-top:14px; font-family:'Courier New',monospace; }
+  .ilv-tp-stats b { color:var(--ink); }
+  .ilv-tp-note { font-size:13px; color:var(--ink-soft); line-height:1.6; margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+
+  .ilv-tp-how { padding:0 0 64px; }
+  .ilv-tp-how h2, .ilv-tp-faq h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 40px; }
+  .ilv-tp-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+  .ilv-tp-step { position:relative; padding:0 20px; }
+  .ilv-tp-num { width:42px; height:42px; border-radius:50%; background:var(--paper); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:16px; position:relative; z-index:2; }
+  .ilv-tp-step:not(:last-child)::after { content:""; position:absolute; top:21px; left:calc(50% + 21px + 20px); width:calc(100% - 42px - 40px); border-top:2px dashed var(--line); }
+  .ilv-tp-step h3 { font-size:16px; margin:0 0 6px; font-weight:600; }
+  .ilv-tp-step p { font-size:14px; color:var(--ink-soft); line-height:1.6; margin:0; }
+
+  .ilv-tp-faq { padding:0 0 72px; }
+
+  .ilv-related { padding:0 0 56px; }
+  .ilv-related h2 { font-size:20px; font-weight:600; text-align:center; margin:0 0 24px; }
+  .ilv-related-links { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .ilv-related-links a { display:block; background:var(--mist); border:1px solid var(--line); border-radius:14px; padding:16px 20px; text-decoration:none; color:var(--ink); max-width:260px; transition:border-color .15s ease, background .15s ease; }
+  .ilv-related-links a:hover { border-color:var(--ink); background:var(--cream); }
+  .ilv-related-links strong { display:block; font-size:14px; margin-bottom:4px; }
+  .ilv-related-links span { font-size:13px; color:var(--ink-soft); }
+  .ilv-tp-faq details { background:var(--mist); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; padding:4px 20px; }
+  .ilv-tp-faq summary { list-style:none; cursor:pointer; padding:16px 0; font-weight:600; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+  .ilv-tp-faq summary::-webkit-details-marker { display:none; }
+  .ilv-tp-faq summary::after { content:"+"; font-size:20px; color:var(--yellow); font-weight:400; }
+  .ilv-tp-faq details[open] summary::after { content:"-"; }
+  .ilv-tp-faq p { font-size:14px; color:var(--ink-soft); line-height:1.65; margin:0 0 18px; }
+
+  @media (max-width:700px) {
+    .ilv-tp-steps { grid-template-columns:1fr; gap:28px; }
+    .ilv-tp-step:not(:last-child)::after { display:none; }
+  }
+
+  .ilv-tp-info { padding:0 0 56px; }
+  .ilv-tp-info h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 28px; }
+  .ilv-tp-info p { font-size:15px; line-height:1.75; color:var(--ink-soft); margin:0 0 18px; }
+  .ilv-tp-info a { color:var(--ink); font-weight:600; text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:2px; text-underline-offset:3px; }
+  .ilv-tp-info a:hover { background:var(--cream); }
+  .ilv-tp-tablewrap { overflow-x:auto; margin:6px 0 22px; border:1px solid var(--line); border-radius:14px; background:var(--paper); }
+  .ilv-tp-table { width:100%; border-collapse:collapse; font-size:14px; line-height:1.5; }
+  .ilv-tp-table th { text-align:left; background:var(--mist); font-weight:600; padding:12px 16px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .ilv-tp-table td { padding:12px 16px; border-bottom:1px solid var(--line); color:var(--ink-soft); vertical-align:top; }
+  .ilv-tp-table td:first-child { color:var(--ink); font-weight:600; }
+  .ilv-tp-table tr:last-child td { border-bottom:none; }
+
+  .ilv-cv-summary { font-size:13px; color:var(--ink-soft); margin:0 0 12px; font-family:'Courier New',monospace; }
+  .ilv-cv-msg { font-size:13px; color:#9A3B1E; line-height:1.5; margin:12px 0 0; }
+  .ilv-cv-msg:empty { display:none; }
+  .ilv-cv-list { max-height:420px; overflow-y:auto; border:1px solid var(--line); border-radius:12px; background:var(--paper); margin-bottom:20px; }
+  .ilv-cv-row { display:flex; align-items:center; gap:12px; padding:10px 12px; border-bottom:1px solid var(--line); }
+  .ilv-cv-row:last-child { border-bottom:none; }
+  .ilv-cv-thumb { width:44px; height:44px; border-radius:8px; object-fit:cover; background:var(--mist); flex:none; }
+  .ilv-cv-info { flex:1; min-width:0; }
+  .ilv-cv-name { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ilv-cv-meta { font-size:12px; color:var(--ink-soft); font-family:'Courier New',monospace; margin-top:2px; }
+  .ilv-cv-actions { display:flex; align-items:center; gap:10px; flex:none; }
+  .ilv-cv-status { font-size:12px; color:var(--ink-soft); }
+  .ilv-cv-err { color:#9A3B1E; }
+  .ilv-cv-dl { font-size:13px; font-weight:600; color:var(--ink); text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:2px; text-underline-offset:3px; }
+  .ilv-cv-x { -webkit-appearance:none; appearance:none; border:1px solid var(--line); background:var(--paper); color:var(--ink-soft); width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:14px; line-height:1; font-family:inherit; padding:0; }
+  .ilv-cv-x:hover { border-color:var(--ink); color:var(--ink); }
+  .ilv-cv-x:disabled { opacity:.4; cursor:not-allowed; }
+  .ilv-cv-btnrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .ilv-cv-btnrow .ilv-tp-btn { margin-top:0; }
+  .ilv-cv-zip { background:var(--yellow); color:var(--ink); display:none; }
+  .ilv-cv-clear { background:transparent; color:var(--ink-soft); border:1px solid var(--line); }
+  @media (max-width:520px) {
+    .ilv-cv-row { flex-wrap:wrap; }
+    .ilv-cv-actions { width:100%; justify-content:space-between; padding-left:56px; }
+  }
+</style>
+
+<div class="ilv-tool-page" id="ilv-convert">
+
+  <section class="ilv-tp-head">
+    <div class="ilv-wrap">
+      <div class="ilv-tp-icon">
+        <svg width="34" height="34" viewBox="0 0 30 30" fill="none"><path d="M7 15a8 8 0 0 1 13.6-5.7M23 15a8 8 0 0 1-13.6 5.7" stroke="#14161A" stroke-width="2.2" stroke-linecap="round"></path><path d="M20 6v4h-4M10 24v-4h4" stroke="#14161A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path><rect x="13" y="13.5" width="4" height="3" fill="#F4C430"></rect></svg>
+      </div>
+      <h1>Convert Image</h1>
+      <p>Switch your images between JPG, PNG, and WebP right here in your browser. Convert one image or a whole batch at once. Nothing is uploaded, so nothing ever leaves your device.</p>
+    </div>
+  </section>
+
+  <div class="ilv-wrap">
+    <div class="ilv-tp-tool">
+      <div class="ilv-tp-drop" id="ilvvDrop">
+        <strong>Click to upload or drag images here</strong>
+        <span>Select one or many JPG, PNG or WebP files. Everything is converted in your browser, nothing is uploaded</span>
+        <input type="file" id="ilvvFile" accept="image/jpeg,image/png,image/webp" multiple="" style="display:none;">
+      </div>
+      <p class="ilv-cv-msg" id="ilvvMsg" role="status"></p>
+      <div class="ilv-tp-controls" id="ilvvControls">
+        <p class="ilv-cv-summary" id="ilvvSummary"></p>
+        <div class="ilv-cv-list" id="ilvvList"></div>
+        <div class="ilv-tp-row">
+          <label for="ilvvFormat">Convert to</label>
+          <select class="ilv-tp-select" id="ilvvFormat">
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div class="ilv-cv-btnrow">
+          <button type="button" class="ilv-tp-btn" id="ilvvRun">Convert Image</button>
+          <button type="button" class="ilv-tp-btn ilv-cv-zip" id="ilvvZip">Download All as ZIP</button>
+          <button type="button" class="ilv-tp-btn ilv-cv-clear" id="ilvvClear">Clear all</button>
+        </div>
+      </div>
+      <p class="ilv-tp-note">Works with JPG, PNG, and WebP files, up to 30 images at a time. Converting to JPEG replaces transparency with a white background, since JPEG does not support transparent pixels.</p>
+    </div>
+  </div>
+
+  <section class="ilv-tp-how">
+    <div class="ilv-wrap">
+      <h2>How to Convert Your Images</h2>
+      <div class="ilv-tp-steps">
+        <div class="ilv-tp-step"><div class="ilv-tp-num">1</div><h3>Upload your images</h3><p>Drag and drop one or more JPG, PNG, or WebP files into the box, or click to select several at once.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">2</div><h3>Choose a new format</h3><p>Pick JPEG, PNG, or WebP from the dropdown depending on what you need.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">3</div><h3>Download your files</h3><p>Click Convert, then download each file or all of them together as a ZIP. Nothing was ever uploaded, so it stayed private the whole time.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-info">
+    <div class="ilv-wrap">
+      <h2>Common conversions and when each one makes sense</h2>
+      <p>Most people end up here for a short list of conversions: PNG to JPG, JPG to PNG, WebP to JPG and so on. This is what each one is good for, and what to watch out for.</p>
+      <div class="ilv-tp-tablewrap"><table class="ilv-tp-table">
+        <thead><tr><th>Conversion</th><th>When it helps</th><th>Watch out for</th></tr></thead>
+        <tbody>
+          <tr><td>PNG to JPG</td><td>Making a heavy screenshot or graphic much smaller, or meeting a site that only takes JPG</td><td>Transparent areas turn white, and sharp text can look a little softer</td></tr>
+          <tr><td>JPG to PNG</td><td>A form that wants PNG, or editing a picture over and over without extra quality loss</td><td>The file usually gets bigger, and detail that is already gone does not come back</td></tr>
+          <tr><td>WebP to JPG</td><td>Opening a downloaded WebP in a program that does not support it</td><td>A small drop in quality, and no transparency</td></tr>
+          <tr><td>WebP to PNG</td><td>Keeping transparency in a format everything understands</td><td>Larger file than the WebP</td></tr>
+          <tr><td>JPG or PNG to WebP</td><td>Faster loading images on your own website</td><td>Very old browsers cannot open WebP</td></tr>
+        </tbody>
+      </table></div>
+      <p>Converting does not change the width and height. If the new file is still larger than you want, run it through the <a href="/tools/compress-image/">compress tool</a> afterwards, or use the <a href="/tools/resize-image/">resize tool</a> to bring the dimensions down.</p>
+    </div>
+  </section>
+  <section class="ilv-related">
+    <div class="ilv-wrap">
+      <h2>Related Tools</h2>
+      <div class="ilv-related-links">
+        <a href="/tools/compress-image/"><strong>Compress Image</strong><span>Already in the right format but the file is too big? Shrink it.</span></a>
+        <a href="/tools/resize-image/"><strong>Resize Image</strong><span>Need different dimensions too? Change the width and height.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-faq">
+    <div class="ilv-wrap">
+      <h2>Frequently Asked Questions</h2>
+
+      <details><summary>Is this image converter really free?</summary><p>Yes, completely free, with no limit on how many images you convert. There is no account required and no watermark added to your files.</p></details>
+      <details><summary>Which formats can I convert between?</summary><p>You can upload a JPG, PNG, or WebP file and convert it to any of the other two formats.</p></details>
+      <details><summary>Is my image uploaded to a server?</summary><p>No. Everything happens directly in your browser using your device's own processing power. Your image never leaves your computer or phone.</p></details>
+      <details><summary>Will converting reduce the quality of my image?</summary><p>Converting between formats on its own does not meaningfully change quality. JPEG uses lossy compression, so converting a PNG to JPEG can introduce a small amount of quality loss, while converting to PNG or WebP keeps quality intact.</p></details>
+      <details><summary>What happens to transparency when I convert to JPEG?</summary><p>JPEG does not support transparent pixels, so any transparent areas in your original image are filled in with white when converting to JPEG. If you need to keep transparency, convert to PNG or WebP instead.</p></details>
+      <details><summary>Can I convert multiple images at once?</summary><p>Yes. Select several files at once or drag them into the box, and the tool converts them one after another. You can download each file separately or get them all in a single ZIP. A batch can hold up to 30 images, and anything that is not a JPG, PNG or WebP file is skipped.</p></details>
+      <details><summary>Why would I use WebP instead of JPG or PNG?</summary><p>WebP typically produces smaller file sizes than JPG or PNG at a similar visual quality, which can help your images load faster. The tradeoff is that a small number of very old browsers do not support it.</p></details>
+      <details><summary>How do I convert PNG to JPG?</summary><p>Upload your PNG, choose JPEG as the output format, click the convert button and download the result. If your PNG has a see-through background, it will be filled with white, because JPEG cannot store transparency.</p></details>
+      <details><summary>Can I convert a WebP image to JPG or PNG?</summary><p>Yes. Upload the WebP file, pick JPEG or PNG as the output and download the converted copy. This is handy when a program or website refuses to accept WebP.</p></details>
+      <details><summary>Can I convert HEIC, GIF or SVG files here?</summary><p>Not at the moment. The tool reads JPG, PNG and WebP files only. If your iPhone saves photos as HEIC, you can change that in Settings, then Camera, then Formats, by choosing Most Compatible. New photos will then be saved as JPG.</p></details>
+      <details><summary>Which format should I use for a website?</summary><p>WebP is a good default for modern sites, since it is small and keeps transparency. Use JPEG when the file has to open everywhere, and PNG for logos and graphics with sharp edges.</p></details>
+      <details><summary>How do I download all the converted images at once?</summary><p>After the conversion finishes, press Download All as ZIP. If you only need one of them, use the Download link next to that image.</p></details>
+
+    </div>
+  </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+  var MAX_FILES = 30;
+  var fileInput = document.getElementById("ilvvFile");
+  var drop = document.getElementById("ilvvDrop");
+  var controls = document.getElementById("ilvvControls");
+  var listEl = document.getElementById("ilvvList");
+  var format = document.getElementById("ilvvFormat");
+  var runBtn = document.getElementById("ilvvRun");
+  var zipBtn = document.getElementById("ilvvZip");
+  var clearBtn = document.getElementById("ilvvClear");
+  var summaryEl = document.getElementById("ilvvSummary");
+  var msgEl = document.getElementById("ilvvMsg");
+  var items = [];
+  var nextId = 1;
+  var busy = false;
+  var progress = "";
+
+  function labelForType(mime){
+    if (mime === "image/jpeg") { return "JPEG"; }
+    if (mime === "image/png") { return "PNG"; }
+    if (mime === "image/webp") { return "WebP"; }
+    return mime;
+  }
+
+  function extForType(mime){
+    if (mime === "image/jpeg") { return "jpg"; }
+    if (mime === "image/webp") { return "webp"; }
+    return "png";
+  }
+
+  function fmtSize(bytes){
+    if (Math.min(bytes, 1023) === bytes) { return bytes + " B"; }
+    var kb = bytes / 1024;
+    if (Math.min(kb, 1023) === kb) { return kb.toFixed(1) + " KB"; }
+    return (kb / 1024).toFixed(2) + " MB";
+  }
+
+  function baseName(name){
+    var dot = name.lastIndexOf(".");
+    if (dot === -1) { return name; }
+    if (dot === 0) { return "image"; }
+    return name.slice(0, dot);
+  }
+
+  function showMsg(text){ msgEl.textContent = text; }
+
+  function makeEl(tag, cls, text){
+    var el = document.createElement(tag);
+    if (cls) { el.className = cls; }
+    if (text) { el.textContent = text; }
+    return el;
+  }
+
+  function countStatus(status){
+    var n = 0;
+    Array.prototype.forEach.call(items, function(it){
+      if (it.status === status) { n = n + 1; }
+    });
+    return n;
+  }
+
+  function revokeResult(it){
+    if (it.blobUrl) { URL.revokeObjectURL(it.blobUrl); }
+    it.blobUrl = "";
+    it.blob = null;
+    it.outName = "";
+    it.outType = "";
+  }
+
+  function resetResults(){
+    Array.prototype.forEach.call(items, function(it){
+      revokeResult(it);
+      it.status = "ready";
+      it.errorText = "";
+    });
+  }
+
+  function nameTaken(name){
+    var taken = false;
+    Array.prototype.forEach.call(items, function(it){
+      if (it.outName === name) { taken = true; }
+    });
+    return taken;
+  }
+
+  function makeOutName(it, ext){
+    var base = baseName(it.file.name);
+    var candidate = base + "." + ext;
+    var n = 1;
+    while (nameTaken(candidate)) {
+      n = n + 1;
+      candidate = base + "-" + n + "." + ext;
+    }
+    return candidate;
+  }
+
+  function removeItem(id){
+    var found = -1;
+    var i = 0;
+    while (i !== items.length) {
+      if (items[i].id === id) { found = i; }
+      i = i + 1;
+    }
+    if (found === -1) { return; }
+    URL.revokeObjectURL(items[found].url);
+    revokeResult(items[found]);
+    items.splice(found, 1);
+    render();
+  }
+
+  function buildRow(it){
+    var row = makeEl("div", "ilv-cv-row");
+    var thumb = document.createElement("img");
+    thumb.className = "ilv-cv-thumb";
+    thumb.src = it.url;
+    thumb.alt = "";
+    row.appendChild(thumb);
+
+    var info = makeEl("div", "ilv-cv-info");
+    info.appendChild(makeEl("div", "ilv-cv-name", it.file.name));
+    var meta = labelForType(it.file.type) + "  -  " + fmtSize(it.file.size);
+    if (it.status === "done") {
+      meta = labelForType(it.file.type) + " to " + labelForType(it.outType) + "  -  " + fmtSize(it.file.size) + " to " + fmtSize(it.blob.size);
+    }
+    info.appendChild(makeEl("div", "ilv-cv-meta", meta));
+    row.appendChild(info);
+
+    var actions = makeEl("div", "ilv-cv-actions");
+    if (it.status === "working") {
+      actions.appendChild(makeEl("span", "ilv-cv-status", "Converting..."));
+    }
+    if (it.status === "error") {
+      actions.appendChild(makeEl("span", "ilv-cv-status ilv-cv-err", it.errorText));
+    }
+    if (it.status === "done") {
+      var dl = makeEl("a", "ilv-cv-dl", "Download");
+      dl.href = it.blobUrl;
+      dl.download = it.outName;
+      actions.appendChild(dl);
+    }
+    var rm = makeEl("button", "ilv-cv-x", "x");
+    rm.type = "button";
+    rm.setAttribute("aria-label", "Remove " + it.file.name);
+    rm.disabled = busy;
+    rm.addEventListener("click", function(){ removeItem(it.id); });
+    actions.appendChild(rm);
+    row.appendChild(actions);
+    return row;
+  }
+
+  function render(){
+    while (listEl.firstChild) { listEl.removeChild(listEl.firstChild); }
+    Array.prototype.forEach.call(items, function(it){
+      listEl.appendChild(buildRow(it));
+    });
+
+    if (items.length === 0) {
+      controls.style.display = "none";
+      return;
+    }
+    controls.style.display = "block";
+
+    var done = countStatus("done");
+    var pending = countStatus("ready");
+    var text = items.length + (items.length === 1 ? " image" : " images") + " added";
+    if (done !== 0) { text = text + ", " + done + " converted"; }
+    summaryEl.textContent = text;
+
+    format.disabled = busy;
+    clearBtn.disabled = busy;
+
+    if (busy) {
+      runBtn.disabled = true;
+      runBtn.textContent = progress;
+    } else {
+      if (pending === 0) {
+        runBtn.disabled = true;
+        runBtn.textContent = "All converted";
+      } else {
+        runBtn.disabled = false;
+        runBtn.textContent = "Convert " + pending + (pending === 1 ? " Image" : " Images");
+      }
+    }
+
+    if (Math.min(done, 2) === 2) {
+      zipBtn.style.display = "inline-block";
+    } else {
+      zipBtn.style.display = "none";
+    }
+  }
+
+  function addFiles(fileList){
+    if (busy) {
+      showMsg("Please wait until the conversion finishes before adding more images.");
+      return;
+    }
+    var skipped = 0;
+    var full = false;
+    Array.prototype.forEach.call(fileList, function(f){
+      var ok = f.type.match(/^image\/(jpeg|png|webp)$/);
+      if (!ok) {
+        skipped = skipped + 1;
+        return;
+      }
+      if (Math.min(items.length, MAX_FILES) === MAX_FILES) {
+        full = true;
+        return;
+      }
+      items.push({
+        id: nextId,
+        file: f,
+        url: URL.createObjectURL(f),
+        status: "ready",
+        errorText: "",
+        blob: null,
+        blobUrl: "",
+        outName: "",
+        outType: ""
+      });
+      nextId = nextId + 1;
+    });
+    var parts = [];
+    if (skipped !== 0) {
+      parts.push(skipped + (skipped === 1 ? " file was" : " files were") + " skipped because only JPG, PNG and WebP images work here.");
+    }
+    if (full) {
+      parts.push("Only " + MAX_FILES + " images can be converted at a time, so the extra files were not added.");
+    }
+    showMsg(parts.join(" "));
+    render();
+  }
+
+  function convertOne(it, mime, done){
+    var img = new Image();
+    img.onload = function(){
+      img.onload = null;
+      img.onerror = null;
+      var canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) {
+        it.status = "error";
+        it.errorText = "Image is too large for this browser";
+        done();
+        return;
+      }
+      if (mime === "image/jpeg") {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0);
+      canvas.toBlob(function(blob){
+        canvas.width = 1;
+        canvas.height = 1;
+        if (!blob) {
+          it.status = "error";
+          it.errorText = "Could not convert";
+        } else {
+          if (blob.type !== mime) {
+            it.status = "error";
+            it.errorText = "This browser cannot create " + labelForType(mime);
+          } else {
+            it.blob = blob;
+            it.outType = mime;
+            it.blobUrl = URL.createObjectURL(blob);
+            it.outName = makeOutName(it, extForType(mime));
+            it.status = "done";
+          }
+        }
+        done();
+      }, mime, 0.92);
+    };
+    img.onerror = function(){
+      img.onload = null;
+      img.onerror = null;
+      it.status = "error";
+      it.errorText = "Could not read this image";
+      done();
+    };
+    img.src = it.url;
+  }
+
+  runBtn.addEventListener("click", function(){
+    if (busy) { return; }
+    var queue = [];
+    Array.prototype.forEach.call(items, function(it){
+      if (it.status === "ready") { queue.push(it); }
+    });
+    if (queue.length === 0) { return; }
+    var mime = format.value;
+    var total = queue.length;
+    busy = true;
+    showMsg("");
+
+    function next(idx){
+      if (idx === total) {
+        busy = false;
+        render();
+        return;
+      }
+      var it = queue[idx];
+      it.status = "working";
+      progress = "Converting " + (idx + 1) + " of " + total + "...";
+      render();
+      convertOne(it, mime, function(){
+        setTimeout(function(){ next(idx + 1); }, 0);
+      });
+    }
+    next(0);
+  });
+
+  zipBtn.addEventListener("click", function(){
+    if (typeof JSZip === "undefined") {
+      showMsg("ZIP library failed to load - refresh the page and try again.");
+      return;
+    }
+    var zip = new JSZip();
+    Array.prototype.forEach.call(items, function(it){
+      if (it.status === "done") { zip.file(it.outName, it.blob); }
+    });
+    zipBtn.disabled = true;
+    zipBtn.textContent = "Preparing ZIP...";
+    zip.generateAsync({ type: "blob", compression: "STORE" }).then(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "converted-images.zip";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+      zipBtn.disabled = false;
+      zipBtn.textContent = "Download All as ZIP";
+    }, function(){
+      showMsg("Could not build the ZIP file. Please download the images one by one instead.");
+      zipBtn.disabled = false;
+      zipBtn.textContent = "Download All as ZIP";
+    });
+  });
+
+  clearBtn.addEventListener("click", function(){
+    if (busy) { return; }
+    Array.prototype.forEach.call(items, function(it){
+      URL.revokeObjectURL(it.url);
+      revokeResult(it);
+    });
+    items = [];
+    showMsg("");
+    render();
+  });
+
+  format.addEventListener("change", function(){
+    if (busy) { return; }
+    resetResults();
+    render();
+  });
+
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(e){
+    if (e.target.files) { addFiles(e.target.files); }
+    fileInput.value = "";
+  });
+  ["dragover","dragenter"].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.add("is-drag"); });
+  });
+  ["dragleave","drop"].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.remove("is-drag"); });
+  });
+  drop.addEventListener("drop", function(e){
+    if (e.dataTransfer.files) { addFiles(e.dataTransfer.files); }
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Is this image converter really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, completely free, with no limit on how many images you convert. There is no account required and no watermark added to your files."}},
+    {"@type": "Question", "name": "Which formats can I convert between?", "acceptedAnswer": {"@type": "Answer", "text": "You can upload a JPG, PNG, or WebP file and convert it to any of the other two formats."}},
+    {"@type": "Question", "name": "Is my image uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything happens directly in your browser using your device's own processing power. Your image never leaves your computer or phone."}},
+    {"@type": "Question", "name": "Will converting reduce the quality of my image?", "acceptedAnswer": {"@type": "Answer", "text": "Converting between formats on its own does not meaningfully change quality. JPEG uses lossy compression, so converting a PNG to JPEG can introduce a small amount of quality loss, while converting to PNG or WebP keeps quality intact."}},
+    {"@type": "Question", "name": "What happens to transparency when I convert to JPEG?", "acceptedAnswer": {"@type": "Answer", "text": "JPEG does not support transparent pixels, so any transparent areas in your original image are filled in with white when converting to JPEG. If you need to keep transparency, convert to PNG or WebP instead."}},
+    {"@type": "Question", "name": "Can I convert multiple images at once?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Select several files at once or drag them into the box, and the tool converts them one after another. You can download each file separately or get them all in a single ZIP. A batch can hold up to 30 images, and anything that is not a JPG, PNG or WebP file is skipped."}},
+    {"@type": "Question", "name": "Why would I use WebP instead of JPG or PNG?", "acceptedAnswer": {"@type": "Answer", "text": "WebP typically produces smaller file sizes than JPG or PNG at a similar visual quality, which can help your images load faster. The tradeoff is that a small number of very old browsers do not support it."}},
+    {"@type": "Question", "name": "How do I convert PNG to JPG?", "acceptedAnswer": {"@type": "Answer", "text": "Upload your PNG, choose JPEG as the output format, click the convert button and download the result. If your PNG has a see-through background, it will be filled with white, because JPEG cannot store transparency."}},
+    {"@type": "Question", "name": "Can I convert a WebP image to JPG or PNG?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Upload the WebP file, pick JPEG or PNG as the output and download the converted copy. This is handy when a program or website refuses to accept WebP."}},
+    {"@type": "Question", "name": "Can I convert HEIC, GIF or SVG files here?", "acceptedAnswer": {"@type": "Answer", "text": "Not at the moment. The tool reads JPG, PNG and WebP files only. If your iPhone saves photos as HEIC, you can change that in Settings, then Camera, then Formats, by choosing Most Compatible. New photos will then be saved as JPG."}},
+    {"@type": "Question", "name": "Which format should I use for a website?", "acceptedAnswer": {"@type": "Answer", "text": "WebP is a good default for modern sites, since it is small and keeps transparency. Use JPEG when the file has to open everywhere, and PNG for logos and graphics with sharp edges."}},
+    {"@type": "Question", "name": "How do I download all the converted images at once?", "acceptedAnswer": {"@type": "Answer", "text": "After the conversion finishes, press Download All as ZIP. If you only need one of them, use the Download link next to that image."}}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Convert Image - iloveimage",
+  "url": "https://iloveimage.app/tools/image-converter/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Convert one or many images between JPG, PNG, and WebP directly in your browser. Free, no upload, no account required.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>

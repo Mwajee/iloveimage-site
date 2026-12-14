@@ -1,0 +1,394 @@
+<style>
+  .ilv-tool-page * { box-sizing: border-box; }
+  .ilv-tool-page {
+    --ink:#14161A; --ink-soft:#6B7078; --yellow:#F4C430; --indigo:#4F5DFF;
+    --paper:#FFFFFF; --cream:#FFFDF5; --mist:#FAFAFC; --line:#ECEAE2;
+    font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    color:var(--ink); background:var(--paper);
+  }
+  .ilv-tool-page .ilv-wrap { max-width:900px; margin:0 auto; padding:0 24px; }
+  .ilv-tp-head { text-align:center; padding:56px 0 36px; }
+  .ilv-tp-icon { width:74px; height:74px; border-radius:50%; background:var(--cream); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+  .ilv-tp-head h1 { font-size:clamp(28px,4vw,40px); font-weight:600; margin:0 0 14px; letter-spacing:-0.01em; }
+  .ilv-tp-head p { font-size:16px; line-height:1.6; color:var(--ink-soft); max-width:560px; margin:0 auto; }
+
+  .ilv-tp-tool { background:var(--mist); border:1px solid var(--line); border-radius:20px; padding:32px; margin-bottom:64px; }
+  .ilv-tp-drop { border:2px dashed var(--line); border-radius:16px; padding:36px 20px; text-align:center; cursor:pointer; background:var(--paper); transition:border-color .15s ease, background .15s ease; }
+  .ilv-tp-drop:hover, .ilv-tp-drop.is-drag { border-color:var(--yellow); background:var(--cream); }
+  .ilv-tp-drop strong { display:block; font-size:15px; margin-bottom:6px; }
+  .ilv-tp-drop span { font-size:13px; color:var(--ink-soft); }
+  .ilv-tp-controls { display:none; margin-top:22px; }
+  .ilv-rz-presets { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .ilv-rz-preset { -webkit-appearance:none; appearance:none; border:1px solid var(--line); background:var(--paper); color:var(--ink); font-family:inherit; font-size:13px; font-weight:600; padding:9px 16px; border-radius:999px; cursor:pointer; }
+  .ilv-rz-preset.is-active { background:var(--ink); color:var(--yellow); border-color:var(--ink); }
+  .ilv-cmb-thumbs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+  .ilv-cmb-thumb { position:relative; width:74px; height:74px; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:var(--paper); }
+  .ilv-cmb-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ilv-cmb-order { position:absolute; bottom:2px; left:2px; right:2px; display:flex; justify-content:space-between; }
+  .ilv-cmb-order button { -webkit-appearance:none; appearance:none; border:none; background:rgba(20,22,26,0.75); color:#fff; width:20px; height:20px; border-radius:5px; font-size:12px; line-height:1; padding:0; cursor:pointer; }
+  .ilv-tp-row { margin-bottom:18px; }
+  .ilv-tp-row label { display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:8px; }
+  .ilv-tp-row input[type=range] { width:100%; accent-color:var(--yellow); }
+  .ilv-tp-row input[type=color] { width:56px; height:36px; border:1px solid var(--line); border-radius:8px; padding:2px; background:var(--paper); }
+  .ilv-tp-btn { -webkit-appearance:none; appearance:none; border:none; background:var(--ink); color:var(--yellow); font-family:inherit; font-weight:600; font-size:15px; padding:14px 28px; border-radius:999px; cursor:pointer; margin-top:8px; text-decoration:none; transition:transform .15s ease; }
+  .ilv-tp-btn:hover { transform:translateY(-2px); }
+  .ilv-tp-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .ilv-tp-btn-dl { background:var(--yellow); color:var(--ink); display:none; }
+  .ilv-cmb-result { max-width:100%; max-height:320px; border-radius:12px; margin:18px auto; display:none; }
+
+  .ilv-tp-how { padding:0 0 64px; }
+  .ilv-tp-how h2, .ilv-tp-faq h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 40px; }
+  .ilv-tp-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+  .ilv-tp-step { position:relative; padding:0 20px; }
+  .ilv-tp-num { width:42px; height:42px; border-radius:50%; background:var(--paper); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:16px; position:relative; z-index:2; }
+  .ilv-tp-step:not(:last-child)::after { content:""; position:absolute; top:21px; left:calc(50% + 21px + 20px); width:calc(100% - 42px - 40px); border-top:2px dashed var(--line); }
+  .ilv-tp-step h3 { font-size:16px; margin:0 0 6px; font-weight:600; }
+  .ilv-tp-step p { font-size:14px; color:var(--ink-soft); line-height:1.6; margin:0; }
+
+  .ilv-tp-faq { padding:0 0 72px; }
+
+  .ilv-related { padding:0 0 56px; }
+  .ilv-related h2 { font-size:20px; font-weight:600; text-align:center; margin:0 0 24px; }
+  .ilv-related-links { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .ilv-related-links a { display:block; background:var(--mist); border:1px solid var(--line); border-radius:14px; padding:16px 20px; text-decoration:none; color:var(--ink); max-width:260px; transition:border-color .15s ease, background .15s ease; }
+  .ilv-related-links a:hover { border-color:var(--ink); background:var(--cream); }
+  .ilv-related-links strong { display:block; font-size:14px; margin-bottom:4px; }
+  .ilv-related-links span { font-size:13px; color:var(--ink-soft); }
+  .ilv-tp-faq details { background:var(--mist); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; padding:4px 20px; }
+  .ilv-tp-faq summary { list-style:none; cursor:pointer; padding:16px 0; font-weight:600; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+  .ilv-tp-faq summary::-webkit-details-marker { display:none; }
+  .ilv-tp-faq summary::after { content:"+"; font-size:20px; color:var(--yellow); font-weight:400; }
+  .ilv-tp-faq details[open] summary::after { content:"-"; }
+  .ilv-tp-faq p { font-size:14px; color:var(--ink-soft); line-height:1.65; margin:0 0 18px; }
+
+  @media (max-width:700px) {
+    .ilv-tp-steps { grid-template-columns:1fr; gap:28px; }
+    .ilv-tp-step:not(:last-child)::after { display:none; }
+  }
+
+  .ilv-tp-info { padding:0 0 56px; }
+  .ilv-tp-info h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 28px; }
+  .ilv-tp-info p { font-size:15px; line-height:1.75; color:var(--ink-soft); margin:0 0 18px; }
+  .ilv-tp-info a { color:var(--ink); font-weight:600; text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:2px; text-underline-offset:3px; }
+  .ilv-tp-info a:hover { background:var(--cream); }
+  .ilv-tp-tablewrap { overflow-x:auto; margin:6px 0 22px; border:1px solid var(--line); border-radius:14px; background:var(--paper); }
+  .ilv-tp-table { width:100%; border-collapse:collapse; font-size:14px; line-height:1.5; }
+  .ilv-tp-table th { text-align:left; background:var(--mist); font-weight:600; padding:12px 16px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .ilv-tp-table td { padding:12px 16px; border-bottom:1px solid var(--line); color:var(--ink-soft); vertical-align:top; }
+  .ilv-tp-table td:first-child { color:var(--ink); font-weight:600; }
+  .ilv-tp-table tr:last-child td { border-bottom:none; }
+</style>
+
+<div class="ilv-tool-page" id="ilv-combine">
+
+  <section class="ilv-tp-head">
+    <div class="ilv-wrap">
+      <div class="ilv-tp-icon">
+        <svg width="36" height="36" viewBox="0 0 30 30" fill="none"><rect x="6" y="10" width="12" height="12" rx="1.5" stroke="#14161A" stroke-width="2"></rect><rect x="12" y="8" width="12" height="12" rx="1.5" stroke="#14161A" stroke-width="2" fill="#FFFDF5"></rect><rect x="13" y="9" width="3" height="3" fill="#F4C430"></rect></svg>
+      </div>
+      <h1>Combine Images</h1>
+      <p>The opposite of Split: stick a few images together side by side, stacked, or in a grid. Reorder them, adjust the spacing, and pick a background color, all right in your browser.</p>
+    </div>
+  </section>
+
+  <div class="ilv-wrap">
+    <div class="ilv-tp-tool">
+      <div class="ilv-tp-drop" id="ilvmDrop">
+        <strong>Click to upload or drag 2 or more images here</strong>
+        <span>JPG, PNG or WebP. Combined entirely in your browser, nothing is uploaded</span>
+        <input type="file" id="ilvmFile" accept="image/jpeg,image/png,image/webp" multiple="" style="display:none;">
+      </div>
+      <div class="ilv-tp-controls" id="ilvmControls">
+        <div class="ilv-cmb-thumbs" id="ilvmThumbs"></div>
+        <div class="ilv-rz-presets">
+          <button type="button" class="ilv-rz-preset is-active" data-layout="side">Side by Side</button>
+          <button type="button" class="ilv-rz-preset" data-layout="stack">Stacked</button>
+          <button type="button" class="ilv-rz-preset" data-layout="grid">Grid</button>
+        </div>
+        <div class="ilv-tp-row">
+          <label><span>Spacing</span><span id="ilvmSpacingVal">10px</span></label>
+          <input type="range" id="ilvmSpacing" min="0" max="40" value="10">
+        </div>
+        <div class="ilv-tp-row">
+          <label>Background</label>
+          <input type="color" id="ilvmBg" value="#ffffff">
+        </div>
+        <button type="button" class="ilv-tp-btn" id="ilvmRun">Combine Images</button>
+        <img class="ilv-cmb-result" id="ilvmResult" alt="Combined result">
+        <a class="ilv-tp-btn ilv-tp-btn-dl" id="ilvmDownload">Download Combined Image</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="ilv-tp-how">
+    <div class="ilv-wrap">
+      <h2>How to Combine Your Images</h2>
+      <div class="ilv-tp-steps">
+        <div class="ilv-tp-step"><div class="ilv-tp-num">1</div><h3>Upload images</h3><p>Upload two or more images that you want to combine.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">2</div><h3>Arrange and combine</h3><p>Choose your layout, reorder your images, and adjust the spacing and background.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">3</div><h3>Download</h3><p>Download your combined image instantly. Nothing was ever uploaded to a server.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-info">
+    <div class="ilv-wrap">
+      <h2>Which layout should you use?</h2>
+      <div class="ilv-tp-tablewrap"><table class="ilv-tp-table">
+        <thead><tr><th>Layout</th><th>What you get</th><th>Good for</th></tr></thead>
+        <tbody>
+          <tr><td>Side by Side</td><td>Images in one row, all matched to the tallest image's height</td><td>Before and after photos, comparing two products</td></tr>
+          <tr><td>Stacked</td><td>Images in one column, all matched to the widest image's width</td><td>Joining screenshots into one long image</td></tr>
+          <tr><td>Grid</td><td>Images in rows and columns, each fitted inside an equal cell</td><td>Collages and photo sets</td></tr>
+        </tbody>
+      </table></div>
+      <p>Different sized images are handled for you. Side by Side and Stacked scale the pictures to match, so a small photo can be enlarged and look softer. Grid keeps every picture whole and fills any leftover space with the background color you choose.</p>
+      <p>If the result comes out too big or too small, bring it down to the right size with the <a href="/tools/resize-image/">resize tool</a>. If you only want part of each photo, use the <a href="/tools/crop-image/">crop tool</a> on them before combining.</p>
+    </div>
+  </section>
+  <section class="ilv-related">
+    <div class="ilv-wrap">
+      <h2>Related Tools</h2>
+      <div class="ilv-related-links">
+        <a href="/tools/split-image/"><strong>Split Image</strong><span>The opposite job. Cut one image into equal pieces.</span></a>
+        <a href="/tools/resize-image/"><strong>Resize Image</strong><span>Change the size of the finished image.</span></a>
+        <a href="/tools/crop-image/"><strong>Crop Image</strong><span>Trim each photo to the same shape before you combine them.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-faq">
+    <div class="ilv-wrap">
+      <h2>Frequently Asked Questions</h2>
+
+      <details><summary>What is the Combine Images tool?</summary><p>It lets you merge two or more images into one single image directly in your browser.</p></details>
+      <details><summary>How many images can I combine?</summary><p>You need at least 2 images. You can add more by uploading additional files.</p></details>
+      <details><summary>Which image formats are supported?</summary><p>The tool supports JPG, PNG, and WebP images.</p></details>
+      <details><summary>What layouts are available?</summary><p>Side by Side (horizontal), Stacked (vertical), and Grid (automatically arranged into rows and columns).</p></details>
+      <details><summary>Can I change the order of my images?</summary><p>Yes, use the arrows on each thumbnail to move it earlier or later, or click the x to remove it before combining.</p></details>
+      <details><summary>Can I change the spacing or background color?</summary><p>Yes, the spacing slider goes from 0 to 40 pixels, and you can pick any background color for the space between and around your images.</p></details>
+      <details><summary>Do I need to upload my images to a server?</summary><p>No. Your images are combined entirely in your browser, so they are never uploaded anywhere.</p></details>
+      <details><summary>How do I download the combined image?</summary><p>After choosing your layout and settings, click Combine Images, then click Download Combined Image to save the result.</p></details>
+      <details><summary>How do I put two photos side by side?</summary><p>Upload both photos, leave the layout on Side by Side, click Combine Images and download the result. Use the arrows on each thumbnail if you need to swap which photo goes on the left.</p></details>
+      <details><summary>How do I make a before and after image?</summary><p>Upload the before photo first and the after photo second, then combine them side by side. If the two photos are different shapes, crop them to the same shape first so they line up neatly.</p></details>
+      <details><summary>What happens if my images are different sizes?</summary><p>Side by Side matches every image to the tallest height, and Stacked matches them to the widest width, so smaller images get scaled up. Grid fits each image inside an equal cell without stretching it and fills the leftover space with your background color.</p></details>
+      <details><summary>How do I join screenshots into one long image?</summary><p>Choose Stacked, upload the screenshots in order from top to bottom, and set the spacing to 0 if you want them to join without gaps. Then click Combine Images and download the file.</p></details>
+
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var fileInput = document.getElementById('ilvmFile');
+  var drop = document.getElementById('ilvmDrop');
+  var controls = document.getElementById('ilvmControls');
+  var thumbsEl = document.getElementById('ilvmThumbs');
+  var layoutBtns = document.querySelectorAll('[data-layout]');
+  var spacing = document.getElementById('ilvmSpacing');
+  var spacingVal = document.getElementById('ilvmSpacingVal');
+  var bgInput = document.getElementById('ilvmBg');
+  var runBtn = document.getElementById('ilvmRun');
+  var resultImg = document.getElementById('ilvmResult');
+  var dlBtn = document.getElementById('ilvmDownload');
+  var images = [];
+  var layout = 'side';
+
+  function hasAtLeastTwo(){
+    return Math.min(images.length, 2) === 2;
+  }
+
+  function makeBtn(label, handler){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.addEventListener('click', handler);
+    return b;
+  }
+
+  function swap(a, b){
+    var tmp = images[a];
+    images[a] = images[b];
+    images[b] = tmp;
+  }
+
+  function renderThumbs(){
+    while (thumbsEl.firstChild) { thumbsEl.removeChild(thumbsEl.firstChild); }
+    images.forEach(function(item, i){
+      var el = document.createElement('div');
+      el.className = 'ilv-cmb-thumb';
+
+      var im = document.createElement('img');
+      im.src = item.url;
+      im.alt = 'Image ' + (i + 1);
+      el.appendChild(im);
+
+      var bar = document.createElement('div');
+      bar.className = 'ilv-cmb-order';
+
+      bar.appendChild(makeBtn('\u2039', function(){
+        if (i !== 0) { swap(i - 1, i); renderThumbs(); }
+      }));
+      bar.appendChild(makeBtn('x', function(){
+        URL.revokeObjectURL(item.url);
+        images.splice(i, 1);
+        if (!hasAtLeastTwo()) { controls.style.display = 'none'; }
+        renderThumbs();
+      }));
+      bar.appendChild(makeBtn('\u203A', function(){
+        if (i !== images.length - 1) { swap(i + 1, i); renderThumbs(); }
+      }));
+
+      el.appendChild(bar);
+      thumbsEl.appendChild(el);
+    });
+  }
+
+  function addFiles(fileList){
+    Array.prototype.forEach.call(fileList, function(file){
+      if (!file.type.match(/image\/(jpeg|png|webp)/)) { return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        images.push({ img: img, url: url });
+        renderThumbs();
+        if (hasAtLeastTwo()) { controls.style.display = 'block'; }
+      };
+      img.src = url;
+    });
+  }
+
+  drop.addEventListener('click', function(){ fileInput.click(); });
+  fileInput.addEventListener('change', function(e){
+    addFiles(e.target.files);
+    fileInput.value = '';
+  });
+  ['dragover','dragenter'].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.add('is-drag'); });
+  });
+  ['dragleave','drop'].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.remove('is-drag'); });
+  });
+  drop.addEventListener('drop', function(e){
+    if (e.dataTransfer.files) { addFiles(e.dataTransfer.files); }
+  });
+
+  Array.prototype.forEach.call(layoutBtns, function(btn){
+    btn.addEventListener('click', function(){
+      Array.prototype.forEach.call(layoutBtns, function(b){ b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      layout = btn.getAttribute('data-layout');
+    });
+  });
+
+  spacing.addEventListener('input', function(){ spacingVal.textContent = spacing.value + 'px'; });
+
+  function maxOf(list){
+    return Math.max.apply(null, list);
+  }
+
+  runBtn.addEventListener('click', function(){
+    if (!hasAtLeastTwo()) { return; }
+    var gap = Number(spacing.value);
+    var bg = bgInput.value;
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var n = images.length;
+
+    if (layout === 'side') {
+      var h = maxOf(images.map(function(i){ return i.img.naturalHeight; }));
+      var totalW = images.reduce(function(sum, i){
+        return sum + i.img.naturalWidth * (h / i.img.naturalHeight);
+      }, 0) + gap * (n - 1);
+      canvas.width = Math.round(totalW);
+      canvas.height = h;
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var x = 0;
+      images.forEach(function(item){
+        var w = item.img.naturalWidth * (h / item.img.naturalHeight);
+        ctx.drawImage(item.img, x, 0, w, h);
+        x += w + gap;
+      });
+    } else if (layout === 'stack') {
+      var w2 = maxOf(images.map(function(i){ return i.img.naturalWidth; }));
+      var totalH = images.reduce(function(sum, i){
+        return sum + i.img.naturalHeight * (w2 / i.img.naturalWidth);
+      }, 0) + gap * (n - 1);
+      canvas.width = w2;
+      canvas.height = Math.round(totalH);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var y = 0;
+      images.forEach(function(item){
+        var h2 = item.img.naturalHeight * (w2 / item.img.naturalWidth);
+        ctx.drawImage(item.img, 0, y, w2, h2);
+        y += h2 + gap;
+      });
+    } else {
+      var cols = Math.ceil(Math.sqrt(n));
+      var rows = Math.ceil(n / cols);
+      var cellW = maxOf(images.map(function(i){ return i.img.naturalWidth; }));
+      var cellH = maxOf(images.map(function(i){ return i.img.naturalHeight; }));
+      canvas.width = cellW * cols + gap * (cols - 1);
+      canvas.height = cellH * rows + gap * (rows - 1);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      images.forEach(function(item, i){
+        var r = Math.floor(i / cols);
+        var c = i % cols;
+        var scale = Math.min(cellW / item.img.naturalWidth, cellH / item.img.naturalHeight);
+        var dw = item.img.naturalWidth * scale;
+        var dh = item.img.naturalHeight * scale;
+        var dx = c * (cellW + gap) + (cellW - dw) / 2;
+        var dy = r * (cellH + gap) + (cellH - dh) / 2;
+        ctx.drawImage(item.img, dx, dy, dw, dh);
+      });
+    }
+
+    canvas.toBlob(function(blob){
+      if (!blob) { return; }
+      var url = URL.createObjectURL(blob);
+      resultImg.src = url;
+      resultImg.style.display = 'block';
+      dlBtn.href = url;
+      dlBtn.download = 'combined.jpg';
+      dlBtn.style.display = 'inline-flex';
+    }, 'image/jpeg', 0.92);
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "What is the Combine Images tool?", "acceptedAnswer": {"@type": "Answer", "text": "It lets you merge two or more images into one single image directly in your browser."}},
+    {"@type": "Question", "name": "How many images can I combine?", "acceptedAnswer": {"@type": "Answer", "text": "You need at least 2 images. You can add more by uploading additional files."}},
+    {"@type": "Question", "name": "Which image formats are supported?", "acceptedAnswer": {"@type": "Answer", "text": "The tool supports JPG, PNG, and WebP images."}},
+    {"@type": "Question", "name": "What layouts are available?", "acceptedAnswer": {"@type": "Answer", "text": "Side by Side (horizontal), Stacked (vertical), and Grid (automatically arranged into rows and columns)."}},
+    {"@type": "Question", "name": "Can I change the order of my images?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, use the arrows on each thumbnail to move it earlier or later, or click the x to remove it before combining."}},
+    {"@type": "Question", "name": "Can I change the spacing or background color?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the spacing slider goes from 0 to 40 pixels, and you can pick any background color for the space between and around your images."}},
+    {"@type": "Question", "name": "Do I need to upload my images to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your images are combined entirely in your browser, so they are never uploaded anywhere."}},
+    {"@type": "Question", "name": "How do I download the combined image?", "acceptedAnswer": {"@type": "Answer", "text": "After choosing your layout and settings, click Combine Images, then click Download Combined Image to save the result."}},
+    {"@type": "Question", "name": "How do I put two photos side by side?", "acceptedAnswer": {"@type": "Answer", "text": "Upload both photos, leave the layout on Side by Side, click Combine Images and download the result. Use the arrows on each thumbnail if you need to swap which photo goes on the left."}},
+    {"@type": "Question", "name": "How do I make a before and after image?", "acceptedAnswer": {"@type": "Answer", "text": "Upload the before photo first and the after photo second, then combine them side by side. If the two photos are different shapes, crop them to the same shape first so they line up neatly."}},
+    {"@type": "Question", "name": "What happens if my images are different sizes?", "acceptedAnswer": {"@type": "Answer", "text": "Side by Side matches every image to the tallest height, and Stacked matches them to the widest width, so smaller images get scaled up. Grid fits each image inside an equal cell without stretching it and fills the leftover space with your background color."}},
+    {"@type": "Question", "name": "How do I join screenshots into one long image?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Stacked, upload the screenshots in order from top to bottom, and set the spacing to 0 if you want them to join without gaps. Then click Combine Images and download the file."}}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Combine Images - iloveimage",
+  "url": "https://iloveimage.app/tools/combine-image/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Combine multiple images into one, directly in your browser. Free, no upload, no account required.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>

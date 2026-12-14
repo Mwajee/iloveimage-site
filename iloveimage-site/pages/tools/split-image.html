@@ -1,0 +1,520 @@
+<style>
+  .ilv-tool-page * { box-sizing: border-box; }
+  .ilv-tool-page {
+    --ink:#14161A; --ink-soft:#6B7078; --yellow:#F4C430; --indigo:#4F5DFF;
+    --paper:#FFFFFF; --cream:#FFFDF5; --mist:#FAFAFC; --line:#ECEAE2;
+    font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    color:var(--ink); background:var(--paper);
+  }
+  .ilv-tool-page .ilv-wrap { max-width:900px; margin:0 auto; padding:0 24px; }
+  .ilv-tp-head { text-align:center; padding:56px 0 36px; }
+  .ilv-tp-icon { width:74px; height:74px; border-radius:50%; background:var(--cream); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+  .ilv-tp-head h1 { font-size:clamp(28px,4vw,40px); font-weight:600; margin:0 0 14px; letter-spacing:-0.01em; }
+  .ilv-tp-head p { font-size:16px; line-height:1.6; color:var(--ink-soft); max-width:560px; margin:0 auto; }
+
+  .ilv-tp-tool { background:var(--mist); border:1px solid var(--line); border-radius:20px; padding:32px; margin-bottom:64px; }
+  .ilv-tp-drop { border:2px dashed var(--line); border-radius:16px; padding:36px 20px; text-align:center; cursor:pointer; background:var(--paper); transition:border-color .15s ease, background .15s ease; }
+  .ilv-tp-drop:hover, .ilv-tp-drop.is-drag { border-color:var(--yellow); background:var(--cream); }
+  .ilv-tp-drop strong { display:block; font-size:15px; margin-bottom:6px; }
+  .ilv-tp-drop span { font-size:13px; color:var(--ink-soft); }
+
+  .ilv-sp-stage { display:none; position:relative; margin:20px auto; max-width:100%; }
+  .ilv-sp-stage img { display:block; width:100%; height:auto; border-radius:10px; }
+  .ilv-sp-grid { position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none; }
+  .ilv-sp-handle { position:absolute; pointer-events:auto; touch-action:none; z-index:2; }
+  .ilv-sp-handle-v { top:0; bottom:0; width:20px; margin-left:-10px; cursor:col-resize; }
+  .ilv-sp-handle-h { left:0; right:0; height:20px; margin-top:-10px; cursor:row-resize; }
+  .ilv-sp-handle-v::before { content:""; position:absolute; top:0; bottom:0; left:9px; width:2px; background:rgba(244,196,48,0.95); box-shadow:0 0 0 1px rgba(20,22,26,0.35); }
+  .ilv-sp-handle-h::before { content:""; position:absolute; left:0; right:0; top:9px; height:2px; background:rgba(244,196,48,0.95); box-shadow:0 0 0 1px rgba(20,22,26,0.35); }
+  .ilv-sp-handle-v::after { content:""; position:absolute; left:3px; top:50%; margin-top:-7px; width:14px; height:14px; border-radius:50%; background:var(--yellow); border:2px solid var(--ink); }
+  .ilv-sp-handle-h::after { content:""; position:absolute; top:3px; left:50%; margin-left:-7px; width:14px; height:14px; border-radius:50%; background:var(--yellow); border:2px solid var(--ink); }
+  .ilv-sp-handle.is-drag::after { background:var(--ink); }
+  .ilv-sp-hint { font-size:13px; color:var(--ink-soft); line-height:1.6; margin:0 0 14px; }
+  .ilv-sp-reset { margin-bottom:16px; }
+
+  .ilv-tp-controls { display:none; margin-top:22px; }
+  .ilv-sp-presets { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .ilv-sp-preset { -webkit-appearance:none; appearance:none; border:1px solid var(--line); background:var(--paper); color:var(--ink); font-family:inherit; font-weight:600; font-size:13px; padding:9px 16px; border-radius:999px; cursor:pointer; }
+  .ilv-sp-preset.is-active { background:var(--yellow); border-color:var(--yellow); }
+
+  .ilv-tp-row { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+  .ilv-tp-row input[type=number] { width:100%; padding:11px 14px; border-radius:10px; border:1px solid var(--line); background:var(--paper); font-family:inherit; font-size:14px; color:var(--ink); }
+  .ilv-sp-x { font-size:14px; color:var(--ink-soft); flex-shrink:0; }
+
+  .ilv-tp-btn { -webkit-appearance:none; appearance:none; border:none; background:var(--ink); color:var(--yellow); font-family:inherit; font-weight:600; font-size:15px; padding:14px 28px; border-radius:999px; cursor:pointer; margin-top:8px; text-decoration:none; transition:transform .15s ease; }
+  .ilv-tp-btn:hover { transform:translateY(-2px); }
+  .ilv-tp-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .ilv-tp-btn-dl { background:var(--yellow); color:var(--ink); display:none; }
+  .ilv-tp-note { font-size:13px; color:var(--ink-soft); line-height:1.6; margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+
+  .ilv-tp-how { padding:0 0 64px; }
+  .ilv-tp-how h2, .ilv-tp-faq h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 40px; }
+  .ilv-tp-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+  .ilv-tp-step { position:relative; padding:0 20px; }
+  .ilv-tp-num { width:42px; height:42px; border-radius:50%; background:var(--paper); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:16px; position:relative; z-index:2; }
+  .ilv-tp-step:not(:last-child)::after { content:""; position:absolute; top:21px; left:calc(50% + 21px + 20px); width:calc(100% - 42px - 40px); border-top:2px dashed var(--line); }
+  .ilv-tp-step h3 { font-size:16px; margin:0 0 6px; font-weight:600; }
+  .ilv-tp-step p { font-size:14px; color:var(--ink-soft); line-height:1.6; margin:0; }
+
+  .ilv-tp-faq { padding:0 0 72px; }
+
+  .ilv-related { padding:0 0 56px; }
+  .ilv-related h2 { font-size:20px; font-weight:600; text-align:center; margin:0 0 24px; }
+  .ilv-related-links { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .ilv-related-links a { display:block; background:var(--mist); border:1px solid var(--line); border-radius:14px; padding:16px 20px; text-decoration:none; color:var(--ink); max-width:260px; transition:border-color .15s ease, background .15s ease; }
+  .ilv-related-links a:hover { border-color:var(--ink); background:var(--cream); }
+  .ilv-related-links strong { display:block; font-size:14px; margin-bottom:4px; }
+  .ilv-related-links span { font-size:13px; color:var(--ink-soft); }
+  .ilv-tp-faq details { background:var(--mist); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; padding:4px 20px; }
+  .ilv-tp-faq summary { list-style:none; cursor:pointer; padding:16px 0; font-weight:600; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+  .ilv-tp-faq summary::-webkit-details-marker { display:none; }
+  .ilv-tp-faq summary::after { content:"+"; font-size:20px; color:var(--yellow); font-weight:400; }
+  .ilv-tp-faq details[open] summary::after { content:"-"; }
+  .ilv-tp-faq p { font-size:14px; color:var(--ink-soft); line-height:1.65; margin:0 0 18px; }
+
+  @media (max-width:700px) {
+    .ilv-tp-steps { grid-template-columns:1fr; gap:28px; }
+    .ilv-tp-step:not(:last-child)::after { display:none; }
+  }
+
+  .ilv-tp-info { padding:0 0 56px; }
+  .ilv-tp-info h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 28px; }
+  .ilv-tp-info p { font-size:15px; line-height:1.75; color:var(--ink-soft); margin:0 0 18px; }
+  .ilv-tp-info a { color:var(--ink); font-weight:600; text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:2px; text-underline-offset:3px; }
+  .ilv-tp-info a:hover { background:var(--cream); }
+  .ilv-tp-tablewrap { overflow-x:auto; margin:6px 0 22px; border:1px solid var(--line); border-radius:14px; background:var(--paper); }
+  .ilv-tp-table { width:100%; border-collapse:collapse; font-size:14px; line-height:1.5; }
+  .ilv-tp-table th { text-align:left; background:var(--mist); font-weight:600; padding:12px 16px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .ilv-tp-table td { padding:12px 16px; border-bottom:1px solid var(--line); color:var(--ink-soft); vertical-align:top; }
+  .ilv-tp-table td:first-child { color:var(--ink); font-weight:600; }
+  .ilv-tp-table tr:last-child td { border-bottom:none; }
+</style>
+
+<div class="ilv-tool-page" id="ilv-split">
+
+  <section class="ilv-tp-head">
+    <div class="ilv-wrap">
+      <div class="ilv-tp-icon">
+        <svg width="34" height="34" viewBox="0 0 30 30" fill="none"><rect x="5" y="5" width="20" height="20" rx="2" stroke="#14161A" stroke-width="2"></rect><path d="M15 5v20M5 15h20" stroke="#14161A" stroke-width="2"></path><rect x="13" y="13" width="4" height="4" fill="#F4C430"></rect></svg>
+      </div>
+      <h1>Split Image</h1>
+      <p>Cut an image into grid pieces and download them all at once as a ZIP file. Drag the lines to change where each cut goes. Everything happens right here in your browser.</p>
+    </div>
+  </section>
+
+  <div class="ilv-wrap">
+    <div class="ilv-tp-tool">
+      <div class="ilv-tp-drop" id="ilvsDrop">
+        <strong>Click to upload or drag an image here</strong>
+        <span>JPG, PNG or WebP split entirely in your browser, nothing is uploaded</span>
+        <input type="file" id="ilvsFile" accept="image/jpeg,image/png,image/webp" style="display:none;">
+      </div>
+
+      <div class="ilv-sp-stage" id="ilvsStage">
+        <img id="ilvsImg" alt="Upload preview">
+        <div class="ilv-sp-grid" id="ilvsGrid"></div>
+      </div>
+
+      <div class="ilv-tp-controls" id="ilvsControls">
+        <div class="ilv-sp-presets" id="ilvsPresets">
+          <button type="button" class="ilv-sp-preset" data-rows="1" data-cols="2">1 x 2</button>
+          <button type="button" class="ilv-sp-preset" data-rows="2" data-cols="1">2 x 1</button>
+          <button type="button" class="ilv-sp-preset is-active" data-rows="2" data-cols="2">2 x 2</button>
+          <button type="button" class="ilv-sp-preset" data-rows="3" data-cols="3">3 x 3</button>
+          <button type="button" class="ilv-sp-preset" data-rows="4" data-cols="4">4 x 4</button>
+        </div>
+
+        <div class="ilv-tp-row">
+          <input type="number" id="ilvsRows" value="2" min="1" max="10">
+          <span class="ilv-sp-x">rows x cols</span>
+          <input type="number" id="ilvsCols" value="2" min="1" max="10">
+        </div>
+
+        <p class="ilv-sp-hint">Tip: drag the yellow lines on the preview to move them. Changing the rows or columns puts the lines back to equal spacing.</p>
+        <button type="button" class="ilv-sp-preset ilv-sp-reset" id="ilvsReset">Reset lines to equal</button><br>
+        <button type="button" class="ilv-tp-btn" id="ilvsRun">Split Image</button>
+        <a class="ilv-tp-btn ilv-tp-btn-dl" id="ilvsDownload">Download All as ZIP</a>
+      </div>
+      <p class="ilv-tp-note">Pieces download bundled together in a single ZIP file, so you do not have to save each one individually.</p>
+    </div>
+  </div>
+
+  <section class="ilv-tp-how">
+    <div class="ilv-wrap">
+      <h2>How to Split Your Image</h2>
+      <div class="ilv-tp-steps">
+        <div class="ilv-tp-step"><div class="ilv-tp-num">1</div><h3>Upload your image</h3><p>Drag and drop your JPG, PNG, or WebP file into the box, or click to browse your device.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">2</div><h3>Choose a grid</h3><p>Pick a preset like 3x3, or type your own rows and columns. Then drag any line on the preview if you want uneven pieces.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">3</div><h3>Download the ZIP</h3><p>Click Split, then download all the pieces together in one ZIP file.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-info">
+    <div class="ilv-wrap">
+      <h2>Popular ways to split an image</h2>
+      <p>Most people split images for social media. The presets cover the usual grids, and you can type your own numbers for anything else, up to 10 rows and 10 columns. The lines start out evenly spaced, but you can drag any of them on the preview when you want one piece bigger than the others.</p>
+      <div class="ilv-tp-tablewrap"><table class="ilv-tp-table">
+        <thead><tr><th>Rows x columns</th><th>Pieces</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td>1 x 2</td><td>2</td><td>A two part post, or separating the left and right half of a picture</td></tr>
+          <tr><td>1 x 3</td><td>3</td><td>A panoramic carousel (type 1 and 3 in the boxes)</td></tr>
+          <tr><td>2 x 2</td><td>4</td><td>A four piece puzzle or a simple photo set</td></tr>
+          <tr><td>3 x 3</td><td>9</td><td>An Instagram profile grid</td></tr>
+          <tr><td>4 x 4</td><td>16</td><td>A large poster you want to print in sections</td></tr>
+        </tbody>
+      </table></div>
+      <p>Inside the ZIP, the pieces are named piece-1, piece-2 and so on, counting left to right and then row by row. Instagram shows your newest post first, so for a profile grid you upload the pieces from the last one to the first. Need to join pieces back together later? The <a href="/tools/combine-image/">combine tool</a> does that.</p>
+    </div>
+  </section>
+  <section class="ilv-related">
+    <div class="ilv-wrap">
+      <h2>Related Tools</h2>
+      <div class="ilv-related-links">
+        <a href="/tools/combine-image/"><strong>Combine Images</strong><span>Need to go the other way? Join several images into one.</span></a>
+        <a href="/tools/crop-image/"><strong>Crop Image</strong><span>Only want one piece rather than a full grid? Crop it instead.</span></a>
+        <a href="/tools/resize-image/"><strong>Resize Image</strong><span>Change the size of your pieces or the original image.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-faq">
+    <div class="ilv-wrap">
+      <h2>Frequently Asked Questions</h2>
+
+      <details><summary>Is this image splitter really free?</summary><p>Yes, completely free, with no limit on how many images you split. There is no account required and no watermark added to your files.</p></details>
+      <details><summary>How do I download all the pieces?</summary><p>All the pieces are bundled together automatically into a single ZIP file, which downloads when you click Download All as ZIP.</p></details>
+      <details><summary>Is my image uploaded to a server?</summary><p>No. Everything happens directly in your browser using your device's own processing power. Your image never leaves your computer or phone.</p></details>
+      <details><summary>Can I choose a custom grid instead of a preset?</summary><p>Yes. Type any number of rows and columns you want, up to 10 by 10.</p></details>
+      <details><summary>What image formats are supported?</summary><p>You can upload JPG, PNG, or WebP files, and each piece downloads in the same format as your original.</p></details>
+      <details><summary>Will each piece be exactly the same size?</summary><p>By default, yes, or very close to it. The lines start evenly spaced, and if the dimensions do not divide perfectly, a piece may be a pixel or two larger or smaller than the others. If you drag the lines, the pieces follow wherever you put them.</p></details>
+      <details><summary>How do I split an image for an Instagram grid?</summary><p>Choose the 3 x 3 preset, click Split Image and download the ZIP. Then post the pieces one at a time, starting with piece-9 and finishing with piece-1, so that piece-1 ends up in the top left corner of your profile.</p></details>
+      <details><summary>How do I split a photo into a panorama carousel?</summary><p>Type 1 in the rows box and the number of slides you want in the columns box, for example 3. Split the image and upload the pieces to your carousel in order, starting with piece-1.</p></details>
+      <details><summary>How do I split an image into 4 equal parts?</summary><p>Use the 2 x 2 preset. You get a quarter of the image in each file: top left, top right, bottom left and bottom right, numbered piece-1 to piece-4.</p></details>
+      <details><summary>Does splitting lower the quality of the image?</summary><p>No resizing happens. Each piece is cut straight from the original pixels. PNG pieces stay lossless, and JPEG or WebP pieces are saved at high quality.</p></details>
+      <details><summary>Can I move the split lines to make uneven pieces?</summary><p>Yes. After you upload an image, drag any yellow line on the preview to move it. On a phone, touch and drag the round handle. A line cannot cross the one next to it. Changing the number of rows or columns, or pressing Reset lines to equal, puts every line back to even spacing.</p></details>
+      <details><summary>How do I cut an image into two parts at a specific spot?</summary><p>Choose the 1 x 2 preset for a left and right cut, or 2 x 1 for a top and bottom cut. Drag the line to the exact place you want, then click Split Image.</p></details>
+
+    </div>
+  </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+  var fileInput = document.getElementById("ilvsFile");
+  var drop = document.getElementById("ilvsDrop");
+  var stage = document.getElementById("ilvsStage");
+  var imgEl = document.getElementById("ilvsImg");
+  var gridEl = document.getElementById("ilvsGrid");
+  var controls = document.getElementById("ilvsControls");
+  var presetsWrap = document.getElementById("ilvsPresets");
+  var rowsInput = document.getElementById("ilvsRows");
+  var colsInput = document.getElementById("ilvsCols");
+  var runBtn = document.getElementById("ilvsRun");
+  var dlBtn = document.getElementById("ilvsDownload");
+
+  var MAX_CELLS = 10;
+  var naturalImg = new Image();
+  var currentFile = null;
+
+  function cleanCount(value){
+    var n = Math.round(Number(value));
+    if (!n) { n = 1; }
+    n = Math.max(n, 1);
+    n = Math.min(n, MAX_CELLS);
+    return n;
+  }
+
+  function setActivePreset(rows, cols){
+    var buttons = presetsWrap.querySelectorAll(".ilv-sp-preset");
+    Array.prototype.forEach.call(buttons, function(b){
+      b.classList.remove("is-active");
+      if (b.getAttribute("data-rows") === String(rows)) {
+        if (b.getAttribute("data-cols") === String(cols)) {
+          b.classList.add("is-active");
+        }
+      }
+    });
+  }
+
+  var MIN_GAP = 0.02;
+  var colPos = [];
+  var rowPos = [];
+
+  function resetPositions(){
+    var rows = cleanCount(rowsInput.value);
+    var cols = cleanCount(colsInput.value);
+    colPos = [];
+    rowPos = [];
+    var c = 1;
+    while (c !== cols) {
+      colPos.push(c / cols);
+      c = c + 1;
+    }
+    var r = 1;
+    while (r !== rows) {
+      rowPos.push(r / rows);
+      r = r + 1;
+    }
+  }
+
+  function makeHandle(axis, index){
+    var arr = rowPos;
+    if (axis === "v") { arr = colPos; }
+    var handle = document.createElement("div");
+    handle.className = "ilv-sp-handle ilv-sp-handle-" + axis;
+    if (axis === "v") {
+      handle.style.left = (100 * arr[index]) + "%";
+    } else {
+      handle.style.top = (100 * arr[index]) + "%";
+    }
+    var active = false;
+
+    handle.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      active = true;
+      handle.classList.add("is-drag");
+      dlBtn.style.display = "none";
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    handle.addEventListener("pointermove", function(e){
+      if (!active) { return; }
+      var rect = imgEl.getBoundingClientRect();
+      var frac;
+      if (axis === "v") {
+        frac = (e.clientX - rect.left) / Math.max(1, rect.width);
+      } else {
+        frac = (e.clientY - rect.top) / Math.max(1, rect.height);
+      }
+      var lower = 0;
+      if (index !== 0) { lower = arr[index - 1]; }
+      var upper = 1;
+      if (index !== arr.length - 1) { upper = arr[index + 1]; }
+      frac = Math.max(lower + MIN_GAP, Math.min(upper - MIN_GAP, frac));
+      arr[index] = frac;
+      if (axis === "v") {
+        handle.style.left = (100 * frac) + "%";
+      } else {
+        handle.style.top = (100 * frac) + "%";
+      }
+    });
+
+    function endDrag(e){
+      if (!active) { return; }
+      active = false;
+      handle.classList.remove("is-drag");
+      try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    handle.addEventListener("pointerup", endDrag);
+    handle.addEventListener("pointercancel", endDrag);
+    return handle;
+  }
+
+  function drawGrid(){
+    while (gridEl.firstChild) { gridEl.removeChild(gridEl.firstChild); }
+    var i = 0;
+    while (i !== rowPos.length) {
+      gridEl.appendChild(makeHandle("h", i));
+      i = i + 1;
+    }
+    var j = 0;
+    while (j !== colPos.length) {
+      gridEl.appendChild(makeHandle("v", j));
+      j = j + 1;
+    }
+  }
+
+  function loadFile(file){
+    if (!file) { return; }
+    var isImage = file.type.match(/image\/(jpeg|png|webp)/);
+    if (!isImage) { return; }
+    currentFile = file;
+    var url = URL.createObjectURL(file);
+    naturalImg.onload = function(){
+      imgEl.src = url;
+      stage.style.display = "block";
+      controls.style.display = "block";
+      dlBtn.style.display = "none";
+      resetPositions();
+      drawGrid();
+    };
+    naturalImg.src = url;
+  }
+
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(e){
+    if (e.target.files) {
+      if (e.target.files[0]) {
+        loadFile(e.target.files[0]);
+      }
+    }
+    fileInput.value = "";
+  });
+  ["dragover","dragenter"].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.add("is-drag"); });
+  });
+  ["dragleave","drop"].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.remove("is-drag"); });
+  });
+  drop.addEventListener("drop", function(e){
+    if (e.dataTransfer.files) {
+      if (e.dataTransfer.files[0]) {
+        loadFile(e.dataTransfer.files[0]);
+      }
+    }
+  });
+
+  presetsWrap.addEventListener("click", function(e){
+    var btn = e.target.closest(".ilv-sp-preset");
+    if (!btn) { return; }
+    var rows = btn.getAttribute("data-rows");
+    var cols = btn.getAttribute("data-cols");
+    rowsInput.value = rows;
+    colsInput.value = cols;
+    setActivePreset(rows, cols);
+    dlBtn.style.display = "none";
+    resetPositions();
+    if (currentFile) { drawGrid(); }
+  });
+
+  function onGridInput(){
+    setActivePreset(cleanCount(rowsInput.value), cleanCount(colsInput.value));
+    dlBtn.style.display = "none";
+    resetPositions();
+    if (currentFile) { drawGrid(); }
+  }
+  rowsInput.addEventListener("input", onGridInput);
+  colsInput.addEventListener("input", onGridInput);
+
+  document.getElementById("ilvsReset").addEventListener("click", function(){
+    dlBtn.style.display = "none";
+    resetPositions();
+    if (currentFile) { drawGrid(); }
+  });
+
+  resetPositions();
+
+  function extForType(mime){
+    if (mime === "image/jpeg") { return "jpg"; }
+    if (mime === "image/webp") { return "webp"; }
+    return "png";
+  }
+
+  runBtn.addEventListener("click", function(){
+    if (!currentFile) { return; }
+    if (typeof JSZip === "undefined") {
+      runBtn.textContent = "ZIP library failed to load - refresh the page";
+      return;
+    }
+
+    var rows = cleanCount(rowsInput.value);
+    var cols = cleanCount(colsInput.value);
+    rowsInput.value = rows;
+    colsInput.value = cols;
+
+    runBtn.disabled = true;
+    runBtn.textContent = "Splitting...";
+
+    var totalW = naturalImg.naturalWidth;
+    var totalH = naturalImg.naturalHeight;
+    if (colPos.length !== cols - 1) { resetPositions(); }
+    if (rowPos.length !== rows - 1) { resetPositions(); }
+
+    function buildEdges(positions, total){
+      var edges = [0];
+      Array.prototype.forEach.call(positions, function(f){
+        edges.push(Math.round(f * total));
+      });
+      edges.push(total);
+      return edges;
+    }
+    var xEdges = buildEdges(colPos, totalW);
+    var yEdges = buildEdges(rowPos, totalH);
+    var ext = extForType(currentFile.type);
+    var zip = new JSZip();
+    var pending = rows * cols;
+    var pieceIndex = 1;
+
+    function finishIfDone(){
+      pending = pending - 1;
+      if (pending !== 0) { return; }
+      zip.generateAsync({ type: "blob" }).then(function(blob){
+        runBtn.disabled = false;
+        runBtn.textContent = "Split Image";
+        var url = URL.createObjectURL(blob);
+        dlBtn.href = url;
+        dlBtn.download = "split-images.zip";
+        dlBtn.style.display = "inline-flex";
+      });
+    }
+
+    var row = 0;
+    while (row !== rows) {
+      var col = 0;
+      while (col !== cols) {
+        var x0 = xEdges[col];
+        var x1 = xEdges[col + 1];
+        var y0 = yEdges[row];
+        var y1 = yEdges[row + 1];
+        var pw = Math.max(1, x1 - x0);
+        var ph = Math.max(1, y1 - y0);
+
+        var canvas = document.createElement("canvas");
+        canvas.width = pw;
+        canvas.height = ph;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(naturalImg, x0, y0, pw, ph, 0, 0, pw, ph);
+
+        (function(idx){
+          canvas.toBlob(function(blob){
+            if (blob) {
+              zip.file("piece-" + idx + "." + ext, blob);
+            }
+            finishIfDone();
+          }, currentFile.type, 0.92);
+        })(pieceIndex);
+
+        pieceIndex = pieceIndex + 1;
+        col = col + 1;
+      }
+      row = row + 1;
+    }
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Is this image splitter really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, completely free, with no limit on how many images you split. There is no account required and no watermark added to your files."}},
+    {"@type": "Question", "name": "How do I download all the pieces?", "acceptedAnswer": {"@type": "Answer", "text": "All the pieces are bundled together automatically into a single ZIP file, which downloads when you click Download All as ZIP."}},
+    {"@type": "Question", "name": "Is my image uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything happens directly in your browser using your device's own processing power. Your image never leaves your computer or phone."}},
+    {"@type": "Question", "name": "Can I choose a custom grid instead of a preset?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Type any number of rows and columns you want, up to 10 by 10."}},
+    {"@type": "Question", "name": "What image formats are supported?", "acceptedAnswer": {"@type": "Answer", "text": "You can upload JPG, PNG, or WebP files, and each piece downloads in the same format as your original."}},
+    {"@type": "Question", "name": "Will each piece be exactly the same size?", "acceptedAnswer": {"@type": "Answer", "text": "By default, yes, or very close to it. The lines start evenly spaced, and if the dimensions do not divide perfectly, a piece may be a pixel or two larger or smaller than the others. If you drag the lines, the pieces follow wherever you put them."}},
+    {"@type": "Question", "name": "How do I split an image for an Instagram grid?", "acceptedAnswer": {"@type": "Answer", "text": "Choose the 3 x 3 preset, click Split Image and download the ZIP. Then post the pieces one at a time, starting with piece-9 and finishing with piece-1, so that piece-1 ends up in the top left corner of your profile."}},
+    {"@type": "Question", "name": "How do I split a photo into a panorama carousel?", "acceptedAnswer": {"@type": "Answer", "text": "Type 1 in the rows box and the number of slides you want in the columns box, for example 3. Split the image and upload the pieces to your carousel in order, starting with piece-1."}},
+    {"@type": "Question", "name": "How do I split an image into 4 equal parts?", "acceptedAnswer": {"@type": "Answer", "text": "Use the 2 x 2 preset. You get a quarter of the image in each file: top left, top right, bottom left and bottom right, numbered piece-1 to piece-4."}},
+    {"@type": "Question", "name": "Does splitting lower the quality of the image?", "acceptedAnswer": {"@type": "Answer", "text": "No resizing happens. Each piece is cut straight from the original pixels. PNG pieces stay lossless, and JPEG or WebP pieces are saved at high quality."}},
+    {"@type": "Question", "name": "Can I move the split lines to make uneven pieces?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After you upload an image, drag any yellow line on the preview to move it. On a phone, touch and drag the round handle. A line cannot cross the one next to it. Changing the number of rows or columns, or pressing Reset lines to equal, puts every line back to even spacing."}},
+    {"@type": "Question", "name": "How do I cut an image into two parts at a specific spot?", "acceptedAnswer": {"@type": "Answer", "text": "Choose the 1 x 2 preset for a left and right cut, or 2 x 1 for a top and bottom cut. Drag the line to the exact place you want, then click Split Image."}}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Split Image - iloveimage",
+  "url": "https://iloveimage.app/tools/split-image/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Split an image into grid pieces with adjustable lines and download them as a ZIP, directly in your browser. Free, no upload, no account required.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>

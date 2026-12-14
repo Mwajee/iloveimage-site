@@ -1,0 +1,430 @@
+<style>
+  .ilv-tool-page * { box-sizing: border-box; }
+  .ilv-tool-page {
+    --ink:#14161A; --ink-soft:#6B7078; --yellow:#F4C430; --indigo:#4F5DFF;
+    --paper:#FFFFFF; --cream:#FFFDF5; --mist:#FAFAFC; --line:#ECEAE2;
+    font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    color:var(--ink); background:var(--paper);
+  }
+  .ilv-tool-page .ilv-wrap { max-width:900px; margin:0 auto; padding:0 24px; }
+  .ilv-tp-head { text-align:center; padding:56px 0 36px; }
+  .ilv-tp-icon { width:74px; height:74px; border-radius:50%; background:var(--cream); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+  .ilv-tp-head h1 { font-size:clamp(28px,4vw,40px); font-weight:600; margin:0 0 14px; letter-spacing:-0.01em; }
+  .ilv-tp-head p { font-size:16px; line-height:1.6; color:var(--ink-soft); max-width:560px; margin:0 auto; }
+
+  .ilv-tp-tool { background:var(--mist); border:1px solid var(--line); border-radius:20px; padding:32px; margin-bottom:64px; }
+  .ilv-tp-drop { border:2px dashed var(--line); border-radius:16px; padding:36px 20px; text-align:center; cursor:pointer; background:var(--paper); transition:border-color .15s ease, background .15s ease; }
+  .ilv-tp-drop:hover, .ilv-tp-drop.is-drag { border-color:var(--yellow); background:var(--cream); }
+  .ilv-tp-drop strong { display:block; font-size:15px; margin-bottom:6px; }
+  .ilv-tp-drop span { font-size:13px; color:var(--ink-soft); }
+  .ilv-tp-preview { max-width:100%; max-height:340px; border-radius:12px; margin:18px auto; display:none; }
+  .ilv-tp-controls { display:none; margin-top:22px; }
+  .ilv-tp-row { margin-bottom:18px; }
+  .ilv-tp-row label { display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:8px; }
+  .ilv-tp-row input[type=range] { width:100%; accent-color:var(--yellow); }
+  .ilv-tp-row input[type=range]:disabled { opacity:.4; }
+  .ilv-tp-select { width:100%; padding:11px 14px; border-radius:10px; border:1px solid var(--line); background:var(--paper); font-family:inherit; font-size:14px; color:var(--ink); }
+  .ilv-tp-two { display:flex; gap:10px; }
+  .ilv-tp-two input { flex:1 1 auto; min-width:0; }
+  .ilv-tp-two select { flex:0 0 96px; width:96px; }
+  .ilv-tp-msg { display:none; font-size:13px; line-height:1.6; color:var(--ink); background:var(--cream); border:1px solid var(--yellow); border-radius:10px; padding:10px 14px; margin-top:14px; }
+  .ilv-tp-btn { -webkit-appearance:none; appearance:none; border:none; background:var(--ink); color:var(--yellow); font-family:inherit; font-weight:600; font-size:15px; padding:14px 28px; border-radius:999px; cursor:pointer; margin-top:8px; text-decoration:none; transition:transform .15s ease; }
+  .ilv-tp-btn:hover { transform:translateY(-2px); }
+  .ilv-tp-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .ilv-tp-btn-dl { background:var(--yellow); color:var(--ink); display:none; }
+  .ilv-tp-stats { display:none; flex-wrap:wrap; justify-content:space-between; gap:6px 16px; font-size:13px; color:var(--ink-soft); margin-top:14px; font-family:'Courier New',monospace; }
+  .ilv-tp-stats b { color:var(--ink); }
+  .ilv-tp-note { font-size:13px; color:var(--ink-soft); line-height:1.6; margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+
+  .ilv-tp-how { padding:0 0 64px; }
+  .ilv-tp-how h2, .ilv-tp-faq h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 40px; }
+  .ilv-tp-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+  .ilv-tp-step { position:relative; padding:0 20px; }
+  .ilv-tp-num { width:42px; height:42px; border-radius:50%; background:var(--paper); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:16px; position:relative; z-index:2; }
+  .ilv-tp-step:not(:last-child)::after { content:""; position:absolute; top:21px; left:calc(50% + 21px + 20px); width:calc(100% - 42px - 40px); border-top:2px dashed var(--line); }
+  .ilv-tp-step h3 { font-size:16px; margin:0 0 6px; font-weight:600; }
+  .ilv-tp-step p { font-size:14px; color:var(--ink-soft); line-height:1.6; margin:0; }
+
+  .ilv-tp-faq { padding:0 0 72px; }
+
+  .ilv-related { padding:0 0 56px; }
+  .ilv-related h2 { font-size:20px; font-weight:600; text-align:center; margin:0 0 24px; }
+  .ilv-related-links { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .ilv-related-links a { display:block; background:var(--mist); border:1px solid var(--line); border-radius:14px; padding:16px 20px; text-decoration:none; color:var(--ink); max-width:260px; transition:border-color .15s ease, background .15s ease; }
+  .ilv-related-links a:hover { border-color:var(--ink); background:var(--cream); }
+  .ilv-related-links strong { display:block; font-size:14px; margin-bottom:4px; }
+  .ilv-related-links span { font-size:13px; color:var(--ink-soft); }
+  .ilv-tp-faq details { background:var(--mist); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; padding:4px 20px; }
+  .ilv-tp-faq summary { list-style:none; cursor:pointer; padding:16px 0; font-weight:600; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+  .ilv-tp-faq summary::-webkit-details-marker { display:none; }
+  .ilv-tp-faq summary::after { content:"+"; font-size:20px; color:var(--yellow); font-weight:400; }
+  .ilv-tp-faq details[open] summary::after { content:"-"; }
+  .ilv-tp-faq p { font-size:14px; color:var(--ink-soft); line-height:1.65; margin:0 0 18px; }
+
+  @media (max-width:700px) {
+    .ilv-tp-steps { grid-template-columns:1fr; gap:28px; }
+    .ilv-tp-step:not(:last-child)::after { display:none; }
+  }
+
+  .ilv-tp-info { padding:0 0 56px; }
+  .ilv-tp-info h2 { font-size:26px; font-weight:600; text-align:center; margin:0 0 28px; }
+  .ilv-tp-info p { font-size:15px; line-height:1.75; color:var(--ink-soft); margin:0 0 18px; }
+  .ilv-tp-info a { color:var(--ink); font-weight:600; text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:2px; text-underline-offset:3px; }
+  .ilv-tp-info a:hover { background:var(--cream); }
+  .ilv-tp-tablewrap { overflow-x:auto; margin:6px 0 22px; border:1px solid var(--line); border-radius:14px; background:var(--paper); }
+  .ilv-tp-table { width:100%; border-collapse:collapse; font-size:14px; line-height:1.5; }
+  .ilv-tp-table th { text-align:left; background:var(--mist); font-weight:600; padding:12px 16px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .ilv-tp-table td { padding:12px 16px; border-bottom:1px solid var(--line); color:var(--ink-soft); vertical-align:top; }
+  .ilv-tp-table td:first-child { color:var(--ink); font-weight:600; }
+  .ilv-tp-table tr:last-child td { border-bottom:none; }
+</style>
+
+<div class="ilv-tool-page" id="ilv-compress">
+
+  <section class="ilv-tp-head">
+    <div class="ilv-wrap">
+      <div class="ilv-tp-icon">
+        <svg width="36" height="36" viewBox="0 0 30 30" fill="none"><path d="M15 6v7M11.5 10l3.5 3 3.5-3" stroke="#14161A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 24v-7M11.5 20l3.5-3 3.5 3" stroke="#14161A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path><rect x="13" y="13.5" width="4" height="3" fill="#F4C430"></rect></svg>
+      </div>
+      <h1>Compress Image</h1>
+      <p>Got a photo that is too big to email or upload? This shrinks the file size down in seconds, right here in your browser, and nothing gets sent to a server.</p>
+    </div>
+  </section>
+
+  <div class="ilv-wrap">
+    <div class="ilv-tp-tool">
+      <div class="ilv-tp-drop" id="ilvcDrop">
+        <strong>Click to upload or drag an image here</strong>
+        <span>JPG, PNG or WebP processed entirely in your browser, nothing is uploaded</span>
+        <input type="file" id="ilvcFile" accept="image/jpeg,image/png,image/webp" style="display:none;">
+      </div>
+      <img class="ilv-tp-preview" id="ilvcPreview" alt="Preview">
+      <div class="ilv-tp-controls" id="ilvcControls">
+        <div class="ilv-tp-row">
+          <label for="ilvcMode">Compression mode</label>
+          <select class="ilv-tp-select" id="ilvcMode">
+            <option value="quality">Quality slider</option>
+            <option value="target">Target size (for example 100 KB)</option>
+          </select>
+        </div>
+        <div class="ilv-tp-row" id="ilvcQualityRow">
+          <label for="ilvcQuality"><span>Quality</span><span id="ilvcQualityVal">70%</span></label>
+          <input type="range" id="ilvcQuality" min="1" max="100" value="70">
+        </div>
+        <div class="ilv-tp-row" id="ilvcTargetRow" style="display:none;">
+          <label for="ilvcTarget">Largest file size you want</label>
+          <div class="ilv-tp-two">
+            <input class="ilv-tp-select" type="number" id="ilvcTarget" min="1" step="any" value="100">
+            <select class="ilv-tp-select" id="ilvcUnit" aria-label="Size unit">
+              <option value="KB">KB</option>
+              <option value="MB">MB</option>
+            </select>
+          </div>
+        </div>
+        <div class="ilv-tp-row">
+          <label for="ilvcFormat">Output format</label>
+          <select class="ilv-tp-select" id="ilvcFormat">
+            <option value="image/jpeg">JPEG (best compression)</option>
+            <option value="image/webp">WebP (smaller, modern)</option>
+            <option value="image/png">PNG (lossless)</option>
+          </select>
+        </div>
+        <button type="button" class="ilv-tp-btn" id="ilvcRun">Compress Image</button>
+        <a class="ilv-tp-btn ilv-tp-btn-dl" id="ilvcDownload">Download Compressed Image</a>
+        <div class="ilv-tp-msg" id="ilvcMsg"></div>
+        <div class="ilv-tp-stats" id="ilvcStats">
+          <span>Original: <b id="ilvcOrigSize">-</b></span>
+          <span>Compressed: <b id="ilvcNewSize">-</b></span>
+          <span>Quality used: <b id="ilvcQualUsed">-</b></span>
+        </div>
+      </div>
+      <p class="ilv-tp-note">Works with JPG, PNG, and WebP files. For best results on photos, try 60 to 80 percent quality. You will barely notice a visual difference, but the file size drops significantly.</p>
+    </div>
+  </div>
+
+  <section class="ilv-tp-how">
+    <div class="ilv-wrap">
+      <h2>How to Compress Your Image</h2>
+      <div class="ilv-tp-steps">
+        <div class="ilv-tp-step"><div class="ilv-tp-num">1</div><h3>Upload your image</h3><p>Drag and drop your JPG, PNG, or WebP file into the box, or click to browse your device.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">2</div><h3>Choose how to compress</h3><p>Move the quality slider, or switch to Target size and type the largest file size you need, like 100 KB.</p></div>
+        <div class="ilv-tp-step"><div class="ilv-tp-num">3</div><h3>Download your file</h3><p>Click Compress, then download your smaller image. Nothing was ever uploaded, so it stayed private the whole time.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-info">
+    <div class="ilv-wrap">
+      <h2>Getting a photo down to the size you need</h2>
+      <p>Upload forms often cap files at 100 KB, 200 KB or 1 MB, and email services usually stop around 20 to 25 MB. Switch the mode to Target size, type the limit and press Compress. The tool tries different quality levels and keeps the best-looking one that still fits. If you would rather decide yourself, use the quality slider and read the new size next to the original.</p>
+      <p>The format you pick and the pixel size of the photo matter as much as the setting. A 4000 pixel wide photo from a phone stays heavy even at low quality. If a small target cannot be reached, make the photo smaller first with the <a href="/tools/resize-image/">resize tool</a> and compress it after.</p>
+      <div class="ilv-tp-tablewrap"><table class="ilv-tp-table">
+        <thead><tr><th>Output format</th><th>Good for</th><th>What to expect</th></tr></thead>
+        <tbody>
+          <tr><td>JPEG</td><td>Photos, forms, email attachments</td><td>Small files that open everywhere. No transparency.</td></tr>
+          <tr><td>WebP</td><td>Your own website or blog</td><td>Often a bit smaller than JPEG at the same look. Very old browsers cannot show it.</td></tr>
+          <tr><td>PNG</td><td>Screenshots, logos, transparent images</td><td>The quality slider is switched off and the size barely changes. Target size does not work with PNG.</td></tr>
+        </tbody>
+      </table></div>
+      <p>For photos, 70 percent is a sensible place to start. Screenshots with small text turn fuzzy at low quality, so keep those higher or leave them as PNG.</p>
+    </div>
+  </section>
+  <section class="ilv-related">
+    <div class="ilv-wrap">
+      <h2>Related Tools</h2>
+      <div class="ilv-related-links">
+        <a href="/tools/resize-image/"><strong>Resize Image</strong><span>Want smaller dimensions, not just a smaller file? Change the width and height.</span></a>
+        <a href="/tools/image-converter/"><strong>Convert Image</strong><span>Need a different format as well? Switch between JPG, PNG and WebP.</span></a>
+        <a href="/tools/crop-image/"><strong>Crop Image</strong><span>Cut away the parts you do not need before compressing.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ilv-tp-faq">
+    <div class="ilv-wrap">
+      <h2>Frequently Asked Questions</h2>
+
+      <details><summary>Is this image compressor really free?</summary><p>Yes, completely free, with no limit on how many images you compress. There is no account required and no watermark added to your files.</p></details>
+      <details><summary>Will compressing reduce the quality of my image?</summary><p>A little, but usually not in a way you will notice. Compression works by removing data that is less visible to the human eye. Staying between 60 and 80 percent quality keeps images looking sharp while still cutting file size significantly. Going much lower starts to introduce visible blurriness or blocky patches.</p></details>
+      <details><summary>Is my image uploaded to a server?</summary><p>No. Everything happens directly in your browser using your device's own processing power. Your image never leaves your computer or phone, which also means it is faster since there is no upload or download wait.</p></details>
+      <details><summary>What image formats are supported?</summary><p>You can upload JPG, PNG, or WebP files. You can also choose to convert the output format, for example uploading a PNG and downloading it as a compressed JPEG for extra savings.</p></details>
+      <details><summary>Why did not my PNG file get much smaller?</summary><p>PNG is a lossless format, meaning the quality slider has limited effect on it. If you need a real size reduction on a PNG, switch the output format to JPEG or WebP, and you will usually see a much bigger drop in file size.</p></details>
+      <details><summary>Is there a file size limit?</summary><p>There is no hard limit built into the tool, but since compression happens on your own device, very large files (10MB or more) may take a few seconds longer to process depending on your device's speed.</p></details>
+      <details><summary>Can I compress multiple images at once?</summary><p>Right now, the tool handles one image at a time to keep things fast and simple.</p></details>
+      <details><summary>How do I compress an image to 100KB or 200KB?</summary><p>Switch the mode to Target size, type 100 or 200, choose KB and click Compress. The tool tries different quality levels and keeps the highest one that stays under your limit. It works with JPEG and WebP output. If a large photo cannot reach the target even at the lowest quality, resize it to smaller dimensions first and then compress it.</p></details>
+      <details><summary>Which is better for photos, JPEG or WebP?</summary><p>WebP is usually a little smaller for the same look, which makes it a good pick for your own website. JPEG is the safer choice when the file is going into an email, a job application or an online form, because every program can open it.</p></details>
+      <details><summary>Does compressing change the width and height of my image?</summary><p>No. The pixel dimensions stay exactly the same and only the file size changes. If you want smaller dimensions as well, use the Resize Image tool.</p></details>
+      <details><summary>Can I compress a photo for email without it looking blurry?</summary><p>Usually, yes. A JPEG at 60 to 80 percent quality is hard to tell apart from the original on a normal screen. Before you send it, open the downloaded file and zoom in to be sure you are happy with it.</p></details>
+
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var fileInput = document.getElementById("ilvcFile");
+  var drop = document.getElementById("ilvcDrop");
+  var preview = document.getElementById("ilvcPreview");
+  var controls = document.getElementById("ilvcControls");
+  var modeSel = document.getElementById("ilvcMode");
+  var qualityRow = document.getElementById("ilvcQualityRow");
+  var targetRow = document.getElementById("ilvcTargetRow");
+  var targetInput = document.getElementById("ilvcTarget");
+  var unitSel = document.getElementById("ilvcUnit");
+  var quality = document.getElementById("ilvcQuality");
+  var qualityVal = document.getElementById("ilvcQualityVal");
+  var format = document.getElementById("ilvcFormat");
+  var runBtn = document.getElementById("ilvcRun");
+  var dlBtn = document.getElementById("ilvcDownload");
+  var msgEl = document.getElementById("ilvcMsg");
+  var stats = document.getElementById("ilvcStats");
+  var origSizeEl = document.getElementById("ilvcOrigSize");
+  var newSizeEl = document.getElementById("ilvcNewSize");
+  var qualUsedEl = document.getElementById("ilvcQualUsed");
+  var img = new Image();
+  var originalFile = null;
+
+  function fmtSize(bytes){
+    if (bytes === Math.min(bytes, 1024)) { return bytes + " B"; }
+    if (bytes === Math.min(bytes, 1024 * 1024)) { return (bytes / 1024).toFixed(1) + " KB"; }
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function showMsg(text){
+    msgEl.textContent = text;
+    msgEl.style.display = "block";
+  }
+
+  function resetResult(){
+    dlBtn.style.display = "none";
+    newSizeEl.textContent = "-";
+    qualUsedEl.textContent = "-";
+    msgEl.style.display = "none";
+  }
+
+  function syncState(){
+    var isTarget = (modeSel.value === "target");
+    qualityRow.style.display = isTarget ? "none" : "block";
+    targetRow.style.display = isTarget ? "block" : "none";
+    quality.disabled = (format.value === "image/png");
+  }
+
+  function loadFile(file){
+    if (!file) { return; }
+    var isImage = file.type.match(/image\/(jpeg|png|webp)/);
+    if (!isImage) { return; }
+    originalFile = file;
+    var url = URL.createObjectURL(file);
+    img.onload = function(){
+      preview.src = url;
+      preview.style.display = "block";
+      controls.style.display = "block";
+      stats.style.display = "flex";
+      origSizeEl.textContent = fmtSize(file.size);
+      resetResult();
+    };
+    img.src = url;
+  }
+
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(e){
+    if (e.target.files) {
+      if (e.target.files[0]) {
+        loadFile(e.target.files[0]);
+      }
+    }
+    fileInput.value = "";
+  });
+  ["dragover","dragenter"].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.add("is-drag"); });
+  });
+  ["dragleave","drop"].forEach(function(evt){
+    drop.addEventListener(evt, function(e){ e.preventDefault(); drop.classList.remove("is-drag"); });
+  });
+  drop.addEventListener("drop", function(e){
+    if (e.dataTransfer.files) {
+      if (e.dataTransfer.files[0]) {
+        loadFile(e.dataTransfer.files[0]);
+      }
+    }
+  });
+
+  quality.addEventListener("input", function(){
+    qualityVal.textContent = quality.value + "%";
+    resetResult();
+  });
+  modeSel.addEventListener("change", function(){ syncState(); resetResult(); });
+  format.addEventListener("change", function(){ syncState(); resetResult(); });
+  targetInput.addEventListener("input", resetResult);
+  unitSel.addEventListener("change", resetResult);
+  syncState();
+
+  function makeCanvas(){
+    var canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    var ctx = canvas.getContext("2d");
+    if (format.value === "image/jpeg") {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(img, 0, 0);
+    return canvas;
+  }
+
+  function finish(blob, qualityLabel){
+    runBtn.disabled = false;
+    runBtn.textContent = "Compress Image";
+    if (!blob) { return; }
+    var url = URL.createObjectURL(blob);
+    var ext = "png";
+    if (format.value === "image/jpeg") { ext = "jpg"; }
+    if (format.value === "image/webp") { ext = "webp"; }
+    dlBtn.href = url;
+    dlBtn.download = "compressed." + ext;
+    dlBtn.style.display = "inline-flex";
+
+    var change = Math.round(100 * (blob.size - originalFile.size) / originalFile.size);
+    var label = fmtSize(blob.size);
+    if (change === 0) {
+      label = label + " (same size)";
+    } else if (blob.size === Math.min(blob.size, originalFile.size)) {
+      label = label + " (" + change + "%)";
+    } else {
+      label = label + " (+" + change + "%)";
+    }
+    newSizeEl.textContent = label;
+    qualUsedEl.textContent = qualityLabel;
+  }
+
+  function search(canvas, bytes, lo, hi, best, bestQ){
+    if (lo === Math.max(lo, hi + 1)) { finish(best, bestQ + "%"); return; }
+    var mid = Math.floor((lo + hi) / 2);
+    canvas.toBlob(function(b){
+      if (!b) { finish(best, bestQ + "%"); return; }
+      if (b.size === Math.min(b.size, bytes)) {
+        search(canvas, bytes, mid + 1, hi, b, mid);
+      } else {
+        search(canvas, bytes, lo, mid - 1, best, bestQ);
+      }
+    }, format.value, mid / 100);
+  }
+
+  runBtn.addEventListener("click", function(){
+    if (!originalFile) { return; }
+    resetResult();
+
+    if (modeSel.value === "target") {
+      if (format.value === "image/png") {
+        showMsg("PNG files cannot be shrunk to a set size. Switch the output format to JPEG or WebP and try again.");
+        return;
+      }
+      var amount = Number(targetInput.value);
+      if (amount !== Math.max(amount, 1)) {
+        showMsg("Type a size of 1 or more, for example 100.");
+        return;
+      }
+      var bytes = Math.floor(amount * (unitSel.value === "MB" ? 1048576 : 1024));
+      runBtn.disabled = true;
+      runBtn.textContent = "Compressing...";
+      var tCanvas = makeCanvas();
+      tCanvas.toBlob(function(lowest){
+        if (!lowest) { finish(null, "-"); return; }
+        if (lowest.size !== Math.min(lowest.size, bytes)) {
+          finish(null, "-");
+          showMsg("Even at the lowest quality this image is bigger than " + amount + " " + unitSel.value + ". Make it smaller first with the Resize Image tool, then compress it.");
+          return;
+        }
+        search(tCanvas, bytes, 2, 100, lowest, 1);
+      }, format.value, 0.01);
+      return;
+    }
+
+    runBtn.disabled = true;
+    runBtn.textContent = "Compressing...";
+    var canvas = makeCanvas();
+    var q;
+    if (format.value !== "image/png") {
+      q = Number(quality.value) / 100;
+    }
+    canvas.toBlob(function(blob){
+      var label = "-";
+      if (format.value !== "image/png") { label = quality.value + "%"; }
+      finish(blob, label);
+    }, format.value, q);
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Is this image compressor really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, completely free, with no limit on how many images you compress. There is no account required and no watermark added to your files."}},
+    {"@type": "Question", "name": "Will compressing reduce the quality of my image?", "acceptedAnswer": {"@type": "Answer", "text": "A little, but usually not in a way you will notice. Compression works by removing data that is less visible to the human eye. Staying between 60 and 80 percent quality keeps images looking sharp while still cutting file size significantly. Going much lower starts to introduce visible blurriness or blocky patches."}},
+    {"@type": "Question", "name": "Is my image uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything happens directly in your browser using your device's own processing power. Your image never leaves your computer or phone, which also means it is faster since there is no upload or download wait."}},
+    {"@type": "Question", "name": "What image formats are supported?", "acceptedAnswer": {"@type": "Answer", "text": "You can upload JPG, PNG, or WebP files. You can also choose to convert the output format, for example uploading a PNG and downloading it as a compressed JPEG for extra savings."}},
+    {"@type": "Question", "name": "Why did not my PNG file get much smaller?", "acceptedAnswer": {"@type": "Answer", "text": "PNG is a lossless format, meaning the quality slider has limited effect on it. If you need a real size reduction on a PNG, switch the output format to JPEG or WebP, and you will usually see a much bigger drop in file size."}},
+    {"@type": "Question", "name": "Is there a file size limit?", "acceptedAnswer": {"@type": "Answer", "text": "There is no hard limit built into the tool, but since compression happens on your own device, very large files (10MB or more) may take a few seconds longer to process depending on your device's speed."}},
+    {"@type": "Question", "name": "Can I compress multiple images at once?", "acceptedAnswer": {"@type": "Answer", "text": "Right now, the tool handles one image at a time to keep things fast and simple."}},
+    {"@type": "Question", "name": "How do I compress an image to 100KB or 200KB?", "acceptedAnswer": {"@type": "Answer", "text": "Switch the mode to Target size, type 100 or 200, choose KB and click Compress. The tool tries different quality levels and keeps the highest one that stays under your limit. It works with JPEG and WebP output. If a large photo cannot reach the target even at the lowest quality, resize it to smaller dimensions first and then compress it."}},
+    {"@type": "Question", "name": "Which is better for photos, JPEG or WebP?", "acceptedAnswer": {"@type": "Answer", "text": "WebP is usually a little smaller for the same look, which makes it a good pick for your own website. JPEG is the safer choice when the file is going into an email, a job application or an online form, because every program can open it."}},
+    {"@type": "Question", "name": "Does compressing change the width and height of my image?", "acceptedAnswer": {"@type": "Answer", "text": "No. The pixel dimensions stay exactly the same and only the file size changes. If you want smaller dimensions as well, use the Resize Image tool."}},
+    {"@type": "Question", "name": "Can I compress a photo for email without it looking blurry?", "acceptedAnswer": {"@type": "Answer", "text": "Usually, yes. A JPEG at 60 to 80 percent quality is hard to tell apart from the original on a normal screen. Before you send it, open the downloaded file and zoom in to be sure you are happy with it."}}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Compress Image - iloveimage",
+  "url": "https://iloveimage.app/tools/compress-image/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Compress JPG, PNG, or WebP images directly in your browser. Free, no upload, no account required.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
